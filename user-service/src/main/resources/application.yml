@@ -5,7 +5,7 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://localhost:3306/parking_lot
     username: root
-    password: 123456
+    password: 12345678
 
   jpa:
     show-sql: true
@@ -18,5 +18,5 @@ spring:
     drop-first: false # always set false on production.
 
 jwt:
-  secret: 2D4A614E645267556B58703273357638792F423F4428472B4B6250655368566D
+  secret: tSt1aAz+tedlhujmkxtYr+8lWd2msp/QDqJpyiyTSfzEBJZZ/M8dQee/hrhCXrr3lIev/6JnJ3RDQXY/weyhOQ==
   expired: 6400000
