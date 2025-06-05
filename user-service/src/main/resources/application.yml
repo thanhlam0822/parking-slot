@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: user-service
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/parking_lot
+    username: root
+    password: 123456
+
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: none
+
+  liquibase:
+    enabled: true
+    change-log: classpath:/liquibase/db-changelog-master-dev.xml
+    drop-first: false # always set false on production.
+
+jwt:
+  secret: 2D4A614E645267556B58703273357638792F423F4428472B4B6250655368566D
+  expired: 6400000
