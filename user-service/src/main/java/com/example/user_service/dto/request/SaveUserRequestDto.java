@@ -1,7 +1,6 @@
 package com.example.user_service.dto.request;
 
 import com.example.user_service.enums.Gender;
-import com.example.user_service.enums.Role;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -16,7 +15,6 @@ public class SaveUserRequestDto {
     private String phoneNumber;
     private LocalDate birthday;
     private Gender gender;
-    private Role role;
     private String address;
     private String avatarUrl;
 }

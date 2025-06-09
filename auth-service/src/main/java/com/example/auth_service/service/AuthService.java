@@ -1,6 +1,7 @@
 package com.example.auth_service.service;
 
 import com.example.auth_service.dto.request.auth.SaveAuthRequestDto;
+import com.example.auth_service.dto.response.auth.SaveAuthResponseDto;
 import com.example.auth_service.entity.AuthEntity;
 import com.example.auth_service.security.CustomUserDetails;
 import com.example.auth_service.utils.JwtUtil;
@@ -28,9 +29,18 @@ public class AuthService {
                 .password(passwordEncoder.encode(requestDto.getPassword()))
                 .role(requestDto.getRole())
                 .build();
-        AuthEntity savedUser = userService.save(authEntity);
-        kafkaTemplate.send("users", savedUser);
-        return savedUser;
+        AuthEntity saved = userService.save(authEntity);
+        SaveAuthResponseDto saveAuthResponseDto = SaveAuthResponseDto.builder()
+                .authId(saved.getId())
+                .name(requestDto.getName())
+                .phoneNumber(requestDto.getPhoneNumber())
+                .birthday(requestDto.getBirthday())
+                .gender(requestDto.getGender())
+                .address(requestDto.getAddress())
+                .avatarUrl(requestDto.getAvatarUrl())
+                .build();
+        kafkaTemplate.send("user", saveAuthResponseDto);
+        return saved;
     }
 
     public String login(String email, String password) {

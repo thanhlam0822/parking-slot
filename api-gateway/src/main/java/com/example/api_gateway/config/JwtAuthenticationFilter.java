@@ -46,6 +46,7 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
             return onError(exchange);
         }
         String token = authHeader.substring(7);
+
         try {
             this.updateRequest(exchange, token);
         } catch (Exception e) {

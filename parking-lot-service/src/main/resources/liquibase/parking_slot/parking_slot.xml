@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.4.xsd">
+
+    <changeSet id="create-parking-slot" author="lamct">
+        <createTable tableName="parking_slot">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="parking_lot_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="slot_code" type="VARCHAR(50)"/>
+            <column name="status" type="VARCHAR(50)"/>
+            <column name="level" type="VARCHAR(20)"/>
+            <column name="is_iot_enabled" type="BOOLEAN" defaultValueBoolean="false"/>
+        </createTable>
+
+    </changeSet>
+</databaseChangeLog>

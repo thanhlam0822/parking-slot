@@ -1,5 +1,6 @@
 package com.example.user_service.core;
 
+import com.example.user_service.config.CustomUserDetails;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -17,13 +18,10 @@ public abstract class BaseService<E extends BaseEntity, R extends BaseRepository
 
         preSave(entity);
 
-        return (E) repository.save(entity);
+        return repository.save(entity);
     }
 
     public void preSave(E entity) {
-        if (entity.getId() != null) {
-            throw new IllegalStateException("Cannot call save for saved entity");
-        }
 //        CustomUserDetails currentUser = getCurrentUser();
 //
 //        if (currentUser != null) {

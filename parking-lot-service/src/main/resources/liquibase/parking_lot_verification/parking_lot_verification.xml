@@ -1,0 +1,22 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.4.xsd">
+
+    <changeSet id="create-parking-slot_verification" author="lamct">
+        <createTable tableName="parking_lot_verification">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="parking_lot_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="admin_id" type="BIGINT"/>
+            <column name="status" type="VARCHAR(50)"/>
+            <column name="note" type="TEXT"/>
+            <column name="verified_at" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+</databaseChangeLog>
