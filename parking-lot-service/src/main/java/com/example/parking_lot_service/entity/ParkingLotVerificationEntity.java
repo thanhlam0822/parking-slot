@@ -2,9 +2,12 @@ package com.example.parking_lot_service.entity;
 
 import com.example.parking_lot_service.enums.VerificationStatus;
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
+import java.util.Date;
 
 @Entity
 @Table(name = "parking_lot_verification")
@@ -28,5 +31,5 @@ public class ParkingLotVerificationEntity {
     @Column(columnDefinition = "TEXT")
     private String note;
 
-    private LocalDateTime verifiedAt;
+    private Date verifiedAt;
 }
