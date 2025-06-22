@@ -15,3 +15,15 @@ Oauth-service/src/main/java/com/example/auth_service/AuthServiceApplication.java
 Sauth-service/src/main/java/com/example/auth_service/security/CustomUserDetails.java,c\2\c24d0ac1d5f4d6ac083c7420ef9d5983e541d018
 Ä
 Pauth-service/src/main/java/com/example/auth_service/security/SecurityConfig.java,2\5\254a43dcfdb3694c20d0271b8eeee708f90414a0
+é
+^parking-lot-service/src/main/java/com/example/parking_lot_service/entity/ParkingLotEntity.java,3\7\37c4070a7359509d7945704df67fd56017d08164
+è
+_parking-lot-service/src/main/java/com/example/parking_lot_service/entity/ParkingSlotEntity.java,3\b\3b89dd2f9d3fee675d60b6a3313d15c57247e1b6
+ê
+`parking-lot-service/src/main/java/com/example/parking_lot_service/service/ParkingLotService.java,3\c\3c256b71bcfa477981da6736c8d578fa6e26f37d
+ñ
+fparking-lot-service/src/main/java/com/example/parking_lot_service/repository/ParkingLotRepository.java,d\5\d53c91bf8e5c299051b16e829382ffb522fb5b03
+
+Ouser-service/src/main/java/com/example/user_service/UserServiceApplication.java,f\c\fca767849b21eb875182fe911086f20e6cb48bd3
+|
+Luser-service/src/main/java/com/example/user_service/config/AuthListener.java,1\9\19555ab818e0376405849c96ef2f7f7b17944199
