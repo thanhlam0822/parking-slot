@@ -7,6 +7,8 @@ import com.example.parking_lot_service.enums.ParkingLotStatus;
 import com.example.parking_lot_service.repository.ParkingLotRepository;
 import jakarta.ws.rs.NotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -18,10 +20,17 @@ import java.util.Date;
 @RequiredArgsConstructor
 public class ParkingLotService {
     private static final String NOT_FOUND_PARKING_LOT = "Parking lot not found";
-    private final ParkingLotRepository repository;
-    private final ParkingLotVerificationService parkingLotVerificationService;
+    private ParkingLotRepository repository;
+    private ParkingLotVerificationService parkingLotVerificationService;
 
-    //Check Role OWNER for this
+    @Autowired
+    public ParkingLotService(@Lazy ParkingLotRepository repository,
+                             @Lazy ParkingLotVerificationService parkingLotVerificationService) {
+        this.repository = repository;
+        this.parkingLotVerificationService = parkingLotVerificationService;
+    }
+
+    //Update to Role OWNER for this
     public ParkingLotEntity create(CreateParkingLotRequestDto requestDto, Long userId) {
         int totalSlots = requestDto.getTotalSlots();
         ParkingLotEntity saved = repository.save(ParkingLotEntity

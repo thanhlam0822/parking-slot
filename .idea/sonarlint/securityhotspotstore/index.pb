@@ -27,3 +27,7 @@ fparking-lot-service/src/main/java/com/example/parking_lot_service/repository/Pa
 Ouser-service/src/main/java/com/example/user_service/UserServiceApplication.java,f\c\fca767849b21eb875182fe911086f20e6cb48bd3
 |
 Luser-service/src/main/java/com/example/user_service/config/AuthListener.java,1\9\19555ab818e0376405849c96ef2f7f7b17944199
+|
+Lauth-service/src/main/java/com/example/auth_service/rest/AuthController.java,d\6\d67389f1ea12cc71e2f7f2450e67eef381f14310
+v
+Fapi-gateway/src/main/java/com/example/api_gateway/entity/ApiRoute.java,9\c\9c7adbfe37fe0faa3c0a5dd51d8ce6e2153c4724

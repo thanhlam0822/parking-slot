@@ -6,6 +6,8 @@ import com.example.parking_lot_service.enums.ParkingSlotStatus;
 import com.example.parking_lot_service.repository.ParkingSlotRepository;
 import jakarta.ws.rs.NotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -16,8 +18,15 @@ import java.util.List;
 public class ParkingSlotService {
     private static final String DEFAULT_SLOT_PREFIX = "SLOT_";
     private static final String NOT_FOUND_SLOT = "Slot not found";
-    private final ParkingSlotRepository repository;
-    private final ParkingLotService parkingLotService;
+    private ParkingSlotRepository repository;
+    private ParkingLotService parkingLotService;
+
+    @Autowired
+    public ParkingSlotService(@Lazy ParkingSlotRepository repository,
+                              @Lazy ParkingLotService parkingLotService) {
+        this.repository = repository;
+        this.parkingLotService = parkingLotService;
+    }
 
     public void saveParkingSlotWhenCreateParkingSlot(int totalSlots, long parkingLotId) {
         List<ParkingSlotEntity> entities = new ArrayList<>();

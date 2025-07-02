@@ -6,17 +6,26 @@ import com.example.parking_lot_service.enums.VerificationStatus;
 import com.example.parking_lot_service.repository.ParkingLotVerificationRepository;
 import jakarta.ws.rs.NotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
 
 @Service
-@RequiredArgsConstructor
 public class ParkingLotVerificationService {
     private static final String NOT_FOUND_VERIFICATION = "not found verification";
     private final ParkingLotVerificationRepository repository;
     private final ParkingSlotService parkingSlotService;
     private final ParkingLotService parkingLotService;
+
+    public ParkingLotVerificationService(@Lazy ParkingLotVerificationRepository repository,
+                                         @Lazy ParkingSlotService parkingSlotService,
+                                         @Lazy ParkingLotService parkingLotService) {
+        this.repository = repository;
+        this.parkingSlotService = parkingSlotService;
+        this.parkingLotService = parkingLotService;
+    }
 
     public void create(Long parkingLotId) {
         repository.save(ParkingLotVerificationEntity
