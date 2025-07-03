@@ -17,8 +17,9 @@ import org.springframework.web.bind.annotation.RestController;
 public class ParkingLotController {
     private final ParkingLotService parkingLotService;
 
-    @PostMapping
-    public void create(@AuthenticationPrincipal CustomUserDetails currentUser) {
-        System.err.println(currentUser.getUserId());
+    @PostMapping("/create")
+    public ParkingLotEntity create(@RequestBody CreateParkingLotRequestDto requestDto,
+                                   @AuthenticationPrincipal CustomUserDetails currentUser) {
+        return parkingLotService.create(requestDto, currentUser.getUserId());
     }
 }

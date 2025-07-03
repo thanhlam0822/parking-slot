@@ -5,8 +5,6 @@ import com.example.parking_lot_service.entity.ParkingLotVerificationEntity;
 import com.example.parking_lot_service.enums.VerificationStatus;
 import com.example.parking_lot_service.repository.ParkingLotVerificationRepository;
 import jakarta.ws.rs.NotFoundException;
-import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
