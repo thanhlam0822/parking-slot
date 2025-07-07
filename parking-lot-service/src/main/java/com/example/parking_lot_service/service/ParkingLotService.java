@@ -1,9 +1,15 @@
 package com.example.parking_lot_service.service;
 
+import com.example.parking_lot_service.client.AuthClient;
+import com.example.parking_lot_service.client.UserClient;
 import com.example.parking_lot_service.dto.request.parking_lot.CreateParkingLotRequestDto;
 import com.example.parking_lot_service.dto.request.parking_lot.GetParkingLotsRequestDto;
+import com.example.parking_lot_service.dto.response.auth.AuthDto;
+import com.example.parking_lot_service.dto.response.parking_lot.UnverifiedParkingLotDto;
+import com.example.parking_lot_service.dto.response.user.UserDto;
 import com.example.parking_lot_service.entity.ParkingLotEntity;
 import com.example.parking_lot_service.enums.ParkingLotStatus;
+import com.example.parking_lot_service.enums.VerificationStatus;
 import com.example.parking_lot_service.repository.ParkingLotRepository;
 import jakarta.ws.rs.NotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -14,7 +20,12 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.Arrays;
 import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -22,12 +33,18 @@ public class ParkingLotService {
     private static final String NOT_FOUND_PARKING_LOT = "Parking lot not found";
     private ParkingLotRepository repository;
     private ParkingLotVerificationService parkingLotVerificationService;
+    private AuthClient authClient;
+    private UserClient userClient;
 
     @Autowired
     public ParkingLotService(@Lazy ParkingLotRepository repository,
-                             @Lazy ParkingLotVerificationService parkingLotVerificationService) {
+                             @Lazy ParkingLotVerificationService parkingLotVerificationService,
+                             @Lazy AuthClient authClient,
+                             @Lazy UserClient userClient) {
         this.repository = repository;
         this.parkingLotVerificationService = parkingLotVerificationService;
+        this.authClient = authClient;
+        this.userClient = userClient;
     }
 
     //Update to Role OWNER for this
@@ -43,7 +60,6 @@ public class ParkingLotService {
                 .totalSlots(totalSlots)
                 .pricePerHour(requestDto.getPricePerHour())
                 .status(ParkingLotStatus.PENDING_VERIFICATION)
-                .verified(false)
                 .createdAt(new Date())
                 .build());
         parkingLotVerificationService.create(saved.getId());
@@ -70,5 +86,40 @@ public class ParkingLotService {
 
     public void updateParkingLot(ParkingLotEntity parkingLotEntity) {
         repository.save(parkingLotEntity);
+    }
+
+    public Page<UnverifiedParkingLotDto> getUnverifiedParkingLots(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+
+        Page<ParkingLotEntity> parkingLotEntityPage = repository.getUnverifiedParkingLots(pageable,
+                ParkingLotStatus.PENDING_VERIFICATION,
+                VerificationStatus.PENDING);
+
+        List<Long> userIds = parkingLotEntityPage.getContent().stream()
+                .map(ParkingLotEntity::getOwnerId)
+                .toList();
+
+        Map<Long, String> mapUserName = authClient.getByIdIn(userIds).stream()
+                .collect(Collectors.toMap(
+                        AuthDto::getId,
+                        AuthDto::getEmail
+                ));
+
+        Map<Long, UserDto> mapUserInfo = userClient.findByIdIn(userIds).stream()
+                .collect(Collectors.toMap(
+                        UserDto::getId,
+                        Function.identity()
+                ));
+
+        return parkingLotEntityPage
+                .map(entity -> {
+                    Long ownerId = entity.getOwnerId();
+                    return UnverifiedParkingLotDto.builder()
+                            .id(ownerId)
+                            .gmail(mapUserName.getOrDefault(ownerId, ""))
+                            .userDto(mapUserInfo.getOrDefault(ownerId, null))
+                            .parkingLot(entity)
+                            .build();
+                });
     }
 }

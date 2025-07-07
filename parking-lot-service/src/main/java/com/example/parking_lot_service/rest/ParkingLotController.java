@@ -1,15 +1,14 @@
 package com.example.parking_lot_service.rest;
 
 import com.example.parking_lot_service.dto.request.parking_lot.CreateParkingLotRequestDto;
+import com.example.parking_lot_service.dto.response.parking_lot.UnverifiedParkingLotDto;
 import com.example.parking_lot_service.entity.ParkingLotEntity;
 import com.example.parking_lot_service.security.CustomUserDetails;
 import com.example.parking_lot_service.service.ParkingLotService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/parking-lot")
@@ -21,5 +20,11 @@ public class ParkingLotController {
     public ParkingLotEntity create(@RequestBody CreateParkingLotRequestDto requestDto,
                                    @AuthenticationPrincipal CustomUserDetails currentUser) {
         return parkingLotService.create(requestDto, currentUser.getUserId());
+    }
+
+    @GetMapping("get-unverified-parking-lots")
+    public Page<UnverifiedParkingLotDto> getUnverifiedParkingLots(@RequestParam int page,
+                                                                  @RequestParam int size) {
+        return parkingLotService.getUnverifiedParkingLots(page, size);
     }
 }

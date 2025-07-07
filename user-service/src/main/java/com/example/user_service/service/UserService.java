@@ -7,6 +7,8 @@ import com.example.user_service.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class UserService {
@@ -24,5 +26,9 @@ public class UserService {
                 .avatarUrl(requestDto.getAvatarUrl())
                 .build();
         userRepository.save(userEntity);
+    }
+
+    public List<UserEntity> findByIdIn(List<Long> ids) {
+        return userRepository.findByIdIn(ids);
     }
 }

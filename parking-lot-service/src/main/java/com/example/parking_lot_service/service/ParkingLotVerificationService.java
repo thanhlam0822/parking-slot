@@ -35,7 +35,6 @@ public class ParkingLotVerificationService {
 
     public void verifyParkingLot(Long parkingLotId, Long verificationId) {
         ParkingLotEntity parkingLotEntity = parkingLotService.findById(parkingLotId);
-        parkingLotEntity.setVerified(true);
         updateVerificationStatus(verificationId, VerificationStatus.APPROVED);
         parkingSlotService.saveParkingSlotWhenCreateParkingSlot(
                 parkingLotEntity.getTotalSlots(),

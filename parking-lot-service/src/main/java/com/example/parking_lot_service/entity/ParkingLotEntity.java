@@ -40,8 +40,6 @@ public class ParkingLotEntity {
     @Enumerated(EnumType.STRING)
     private ParkingLotStatus status; // ACTIVE, INACTIVE, PENDING_VERIFICATION
 
-    private Boolean verified = false;
-
     private Date createdAt;
     private Date updatedAt;
 }
