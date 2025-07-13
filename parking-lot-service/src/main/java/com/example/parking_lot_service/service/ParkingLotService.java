@@ -8,6 +8,7 @@ import com.example.parking_lot_service.dto.response.auth.AuthDto;
 import com.example.parking_lot_service.dto.response.parking_lot.UnverifiedParkingLotDto;
 import com.example.parking_lot_service.dto.response.user.UserDto;
 import com.example.parking_lot_service.entity.ParkingLotEntity;
+import com.example.parking_lot_service.entity.ParkingLotVerificationEntity;
 import com.example.parking_lot_service.enums.ParkingLotStatus;
 import com.example.parking_lot_service.enums.VerificationStatus;
 import com.example.parking_lot_service.repository.ParkingLotRepository;
@@ -20,7 +21,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -47,7 +47,6 @@ public class ParkingLotService {
         this.userClient = userClient;
     }
 
-    //Update to Role OWNER for this
     public ParkingLotEntity create(CreateParkingLotRequestDto requestDto, Long userId) {
         int totalSlots = requestDto.getTotalSlots();
         ParkingLotEntity saved = repository.save(ParkingLotEntity
@@ -99,6 +98,10 @@ public class ParkingLotService {
                 .map(ParkingLotEntity::getOwnerId)
                 .toList();
 
+        List<Long> parkingLotIds = parkingLotEntityPage.getContent().stream()
+                .map(ParkingLotEntity::getId)
+                .toList();
+
         Map<Long, String> mapUserName = authClient.getByIdIn(userIds).stream()
                 .collect(Collectors.toMap(
                         AuthDto::getId,
@@ -111,14 +114,24 @@ public class ParkingLotService {
                         Function.identity()
                 ));
 
+        Map<Long, ParkingLotVerificationEntity> mapParkingLotVerification = parkingLotVerificationService
+                .findByParkingLotIds(parkingLotIds)
+                .stream()
+                .collect(Collectors.toMap(
+                        ParkingLotVerificationEntity::getParkingLotId,
+                        parkingLotVerificationEntity -> parkingLotVerificationEntity
+                ));
+
         return parkingLotEntityPage
                 .map(entity -> {
                     Long ownerId = entity.getOwnerId();
+                    Long id = entity.getId();
                     return UnverifiedParkingLotDto.builder()
                             .id(ownerId)
                             .gmail(mapUserName.getOrDefault(ownerId, ""))
                             .userDto(mapUserInfo.getOrDefault(ownerId, null))
                             .parkingLot(entity)
+                            .parkingLotVerification(mapParkingLotVerification.getOrDefault(id, null))
                             .build();
                 });
     }

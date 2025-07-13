@@ -9,6 +9,7 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
+import java.util.List;
 
 @Service
 public class ParkingLotVerificationService {
@@ -33,6 +34,7 @@ public class ParkingLotVerificationService {
                 .build());
     }
 
+    //Update to Role OWNER for this
     public void verifyParkingLot(Long parkingLotId, Long verificationId) {
         ParkingLotEntity parkingLotEntity = parkingLotService.findById(parkingLotId);
         updateVerificationStatus(verificationId, VerificationStatus.APPROVED);
@@ -55,5 +57,9 @@ public class ParkingLotVerificationService {
     public ParkingLotVerificationEntity findById(Long id) {
         return repository.findById(id)
                 .orElseThrow(() -> new NotFoundException(NOT_FOUND_VERIFICATION));
+    }
+
+    public List<ParkingLotVerificationEntity> findByParkingLotIds(List<Long> parkingLotIds) {
+        return repository.findByParkingLotIdIn(parkingLotIds);
     }
 }
