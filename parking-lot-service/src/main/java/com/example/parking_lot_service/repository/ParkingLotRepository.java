@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Repository
 public interface ParkingLotRepository extends JpaRepository<ParkingLotEntity, Long> {
@@ -20,34 +21,16 @@ public interface ParkingLotRepository extends JpaRepository<ParkingLotEntity, Lo
                        POINT(:longitude, :latitude)
                    ) AS distance
             FROM parking_lot p
-            WHERE (p.name LIKE CONCAT('%', :keyword, '%')
-                   OR p.address LIKE CONCAT('%', :keyword, '%'))
-              AND ST_Distance_Sphere(
+            WHERE ST_Distance_Sphere(
                        POINT(p.longitude, p.latitude),
                        POINT(:longitude, :latitude)
                    ) <= :maxDistance
               AND s.status = 'ACTIVE'
-              AND s.verifed = true
-            ORDER BY distance ASC
+            ORDER BY distance
             """,
-            countQuery = """
-                    SELECT count(*)
-                    FROM parking_lot p
-                    WHERE (p.name LIKE CONCAT('%', :keyword, '%')
-                           OR p.address LIKE CONCAT('%', :keyword, '%'))
-                      AND ST_Distance_Sphere(
-                               POINT(p.longitude, p.latitude),
-                               POINT(:longitude, :latitude)
-                           ) <= :maxDistance
-                      AND s.status = 'ACTIVE'
-                      AND s.verifed = true
-                    """,
             nativeQuery = true)
-    Page<ParkingLotEntity> getParkingLots(String keyword,
-                                          BigDecimal latitude,
-                                          BigDecimal longitude,
-                                          Integer maxDistance,
-                                          Pageable pageable);
+    List<ParkingLotEntity> getNearestParkingLots(BigDecimal latitude,
+                                                BigDecimal longitude);
 
     @Query("""
             SELECT p from ParkingLotEntity p

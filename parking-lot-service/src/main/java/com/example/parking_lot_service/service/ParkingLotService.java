@@ -21,6 +21,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -74,13 +75,11 @@ public class ParkingLotService {
                 -> new NotFoundException(NOT_FOUND_PARKING_LOT));
     }
 
-    public Page<ParkingLotEntity> getParkingLots(GetParkingLotsRequestDto requestDto) {
-        Pageable pageable = PageRequest.of(requestDto.getPage(), requestDto.getSize());
-        return repository.getParkingLots(requestDto.getKeyword(),
+    public List<ParkingLotEntity> getParkingLots(GetParkingLotsRequestDto requestDto) {
+        return repository.getNearestParkingLots(
                 requestDto.getLatitude(),
-                requestDto.getLongitude(),
-                10000,
-                pageable);
+                requestDto.getLongitude()
+        );
     }
 
     public void updateParkingLot(ParkingLotEntity parkingLotEntity) {

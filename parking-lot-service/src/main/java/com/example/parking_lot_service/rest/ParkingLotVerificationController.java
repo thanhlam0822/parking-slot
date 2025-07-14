@@ -1,11 +1,11 @@
 package com.example.parking_lot_service.rest;
 
+import com.example.parking_lot_service.dto.request.parking_lot_verification.VerifyParkingLotRequestDto;
+import com.example.parking_lot_service.security.CustomUserDetails;
 import com.example.parking_lot_service.service.ParkingLotVerificationService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
@@ -14,8 +14,14 @@ public class ParkingLotVerificationController {
     private final ParkingLotVerificationService service;
 
     @PostMapping("/verify-parking-lot")
-    public void verifyParkingLot(@RequestParam Long parkingLotId,
-                                 @RequestParam Long verificationId) {
-        service.verifyParkingLot(parkingLotId, verificationId);
+    public void verifyParkingLot(@RequestBody VerifyParkingLotRequestDto requestDto,
+                                 @AuthenticationPrincipal CustomUserDetails currentUser) {
+        service.verifyParkingLot(requestDto, currentUser.getUserId());
+    }
+
+    @PostMapping("/reject-parking-lot")
+    public void rejectParkingLot(@RequestBody VerifyParkingLotRequestDto requestDto,
+                                 @AuthenticationPrincipal CustomUserDetails currentUser) {
+        service.rejectParkingLot(requestDto.getVerificationId(), requestDto.getNote(), currentUser.getUserId());
     }
 }
