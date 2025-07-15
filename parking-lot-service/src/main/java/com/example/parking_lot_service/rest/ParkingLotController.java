@@ -1,6 +1,7 @@
 package com.example.parking_lot_service.rest;
 
 import com.example.parking_lot_service.dto.request.parking_lot.CreateParkingLotRequestDto;
+import com.example.parking_lot_service.dto.request.parking_lot.GetParkingLotsRequestDto;
 import com.example.parking_lot_service.dto.response.parking_lot.UnverifiedParkingLotDto;
 import com.example.parking_lot_service.entity.ParkingLotEntity;
 import com.example.parking_lot_service.security.CustomUserDetails;
@@ -9,6 +10,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+
+import java.math.BigDecimal;
+import java.util.List;
 
 @RestController
 @RequestMapping("/parking-lot")
@@ -26,5 +30,19 @@ public class ParkingLotController {
     public Page<UnverifiedParkingLotDto> getUnverifiedParkingLots(@RequestParam int page,
                                                                   @RequestParam int size) {
         return parkingLotService.getUnverifiedParkingLots(page, size);
+    }
+
+    @GetMapping("/get-nearest-parking-lots")
+    public List<ParkingLotEntity> getParkingLots(@RequestParam BigDecimal latitude,
+                                                 @RequestParam BigDecimal longitude) {
+        return parkingLotService.getParkingLots(
+                latitude,
+                longitude
+        );
+    }
+
+    @PostMapping("/filter-parking-lots")
+    public List<ParkingLotEntity> filterParkingLots(@RequestBody GetParkingLotsRequestDto requestDto) {
+        return parkingLotService.filterParkingLots(requestDto);
     }
 }

@@ -8,8 +8,6 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 public class GetParkingLotsRequestDto {
-    private int page;
-    private int size;
     private String keyword;
     private BigDecimal latitude;
     private BigDecimal longitude;

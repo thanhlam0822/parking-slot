@@ -75,8 +75,16 @@ public class ParkingLotService {
                 -> new NotFoundException(NOT_FOUND_PARKING_LOT));
     }
 
-    public List<ParkingLotEntity> getParkingLots(GetParkingLotsRequestDto requestDto) {
+    public List<ParkingLotEntity> getParkingLots(BigDecimal latitude, BigDecimal longitude) {
         return repository.getNearestParkingLots(
+                latitude,
+                longitude
+        );
+    }
+
+    public List<ParkingLotEntity> filterParkingLots(GetParkingLotsRequestDto requestDto) {
+        return repository.filterParkingLots(
+                requestDto.getKeyword(),
                 requestDto.getLatitude(),
                 requestDto.getLongitude()
         );
