@@ -1,0 +1,24 @@
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="
+       http://www.liquibase.org/xml/ns/dbchangelog
+       http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet id="create-order-table" author="lamct">
+        <createTable tableName="order">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="license_plate" type="VARCHAR(255)"/>
+            <column name="start_time" type="DATETIME"/>
+            <column name="end_time" type="DATETIME"/>
+            <column name="device_id_in" type="INT"/>
+            <column name="device_id_out" type="INT"/>
+            <column name="parking_lot_id" type="BIGINT"/>
+            <column name="fee" type="DECIMAL(10,2)"/>
+            <column name="booking_id" type="INT"/>
+        </createTable>
+    </changeSet>
+
+</databaseChangeLog>

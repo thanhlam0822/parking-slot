@@ -33,7 +33,8 @@ public class ParkingLotEntity {
     private BigDecimal latitude;
     private BigDecimal longitude;
 
-    private Integer totalSlots;
+    private Integer capacity;
+    private Integer available;
 
     private BigDecimal pricePerHour;
 

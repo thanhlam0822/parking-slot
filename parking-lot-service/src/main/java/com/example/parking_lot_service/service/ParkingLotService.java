@@ -20,6 +20,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.Date;
@@ -57,7 +58,7 @@ public class ParkingLotService {
                 .address(requestDto.getAddress())
                 .latitude(requestDto.getLatitude())
                 .longitude(requestDto.getLongitude())
-                .totalSlots(totalSlots)
+                .capacity(totalSlots)
                 .pricePerHour(requestDto.getPricePerHour())
                 .status(ParkingLotStatus.PENDING_VERIFICATION)
                 .createdAt(new Date())
@@ -141,5 +142,14 @@ public class ParkingLotService {
                             .parkingLotVerification(mapParkingLotVerification.getOrDefault(id, null))
                             .build();
                 });
+    }
+
+    public Integer getAvailableSlots(Long id) {
+        return repository.getAvailableSlots(id);
+    }
+
+    @Transactional
+    public void decreaseAvailableSlots(Long id) {
+        repository.decreaseAvailableSlots(id);
     }
 }

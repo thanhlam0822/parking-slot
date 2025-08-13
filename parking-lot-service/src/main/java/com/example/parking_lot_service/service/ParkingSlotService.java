@@ -57,9 +57,9 @@ public class ParkingSlotService {
 
     public void addParkingSlot(Long parkingSlotId, int newSlots) {
         ParkingLotEntity parkingLotEntity = parkingLotService.findById(parkingSlotId);
-        int oldTotalSlots = parkingLotEntity.getTotalSlots();
+        int oldTotalSlots = parkingLotEntity.getCapacity();
         int newTotalSlots = oldTotalSlots + newSlots;
-        parkingLotEntity.setTotalSlots(newTotalSlots);
+        parkingLotEntity.setCapacity(newTotalSlots);
         parkingLotService.updateParkingLot(parkingLotEntity);
     }
 

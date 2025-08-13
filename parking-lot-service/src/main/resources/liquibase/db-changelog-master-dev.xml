@@ -7,5 +7,6 @@
     <include file="/liquibase/parking_lot/parking_lot.xml"/>
     <include file="/liquibase/parking_lot_verification/parking_lot_verification.xml"/>
     <include file="/liquibase/parking_slot/parking_slot.xml"/>
-
+    <include file="/liquibase/booking/booking.xml"/>
+    <include file="/liquibase/order_table/order.xml"/>
 </databaseChangeLog>

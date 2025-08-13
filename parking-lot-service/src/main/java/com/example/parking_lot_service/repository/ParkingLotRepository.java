@@ -6,8 +6,10 @@ import com.example.parking_lot_service.enums.VerificationStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -53,4 +55,12 @@ public interface ParkingLotRepository extends JpaRepository<ParkingLotEntity, Lo
     List<ParkingLotEntity> filterParkingLots(String keyword,
                                              BigDecimal latitude,
                                              BigDecimal longitude);
+
+    @Query(value = "SELECT available FROM parking_lot WHERE id = :id FOR UPDATE", nativeQuery = true)
+    Integer getAvailableSlots(Long id);
+
+    @Transactional
+    @Modifying
+    @Query("UPDATE ParkingLotEntity p set p.available = p.available - 1 where p.id = :id")
+    void decreaseAvailableSlots(Long id);
 }
