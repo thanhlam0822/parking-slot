@@ -24,4 +24,12 @@
         </createTable>
 
     </changeSet>
+
+    <changeSet id="add-column-parking-lot" author="lamct">
+        <renameColumn tableName="parking_lot" oldColumnName="total_slots" newColumnName="capacity"
+                      columnDataType="int"/>
+        <addColumn tableName="parking_lot">
+            <column name="available" type="int"/>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>
