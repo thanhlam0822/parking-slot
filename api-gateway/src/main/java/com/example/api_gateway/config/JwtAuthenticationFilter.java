@@ -24,7 +24,8 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
     private static final List<String> PUBLIC_PATHS = List.of(
             "/auth/login",
             "/auth/register",
-            "/check-health"
+            "/check-health",
+            "/vnpay-service/vnpay/IPN"
     );
 
     private boolean isPublicPath(String path) {
