@@ -25,6 +25,12 @@ spring:
     change-log: classpath:/liquibase/db-changelog-master-dev.xml
     drop-first: false # always set false on production.
 
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+    virtual-host: /
 
 eureka:
   client:

@@ -1,5 +1,6 @@
 package com.example.parking_lot_service.entity;
 
+import com.example.parking_lot_service.enums.BookingStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -28,7 +29,8 @@ public class BookingEntity {
 
     private LocalDateTime timeStartOrder;
 
-    private String status;
+    @Enumerated(EnumType.STRING)
+    private BookingStatus status;
 
     private LocalDateTime time;
 

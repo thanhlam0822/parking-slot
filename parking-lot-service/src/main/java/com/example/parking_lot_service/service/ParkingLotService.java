@@ -152,4 +152,9 @@ public class ParkingLotService {
     public void decreaseAvailableSlots(Long id) {
         repository.decreaseAvailableSlots(id);
     }
+
+    @Transactional
+    public void incrementAvailable(Long id) {
+        repository.incrementAvailable(id);
+    }
 }

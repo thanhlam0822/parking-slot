@@ -63,4 +63,9 @@ public interface ParkingLotRepository extends JpaRepository<ParkingLotEntity, Lo
     @Modifying
     @Query("UPDATE ParkingLotEntity p set p.available = p.available - 1 where p.id = :id")
     void decreaseAvailableSlots(Long id);
+
+    @Modifying
+    @Query("UPDATE ParkingLotEntity p set p.available = p.available + 1 where p.id = :id")
+    @Transactional
+    void incrementAvailable(Long id);
 }
