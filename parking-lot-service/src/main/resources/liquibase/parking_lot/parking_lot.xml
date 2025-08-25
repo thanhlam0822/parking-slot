@@ -32,4 +32,10 @@
             <column name="available" type="int"/>
         </addColumn>
     </changeSet>
+    <changeSet id="rename-column-price-per-hour" author="lamct">
+        <renameColumn tableName="parking_lot"
+                      oldColumnName="price_per_hour"
+                      newColumnName="price_default"
+                      columnDataType="DECIMAL(10, 2)"/>
+    </changeSet>
 </databaseChangeLog>

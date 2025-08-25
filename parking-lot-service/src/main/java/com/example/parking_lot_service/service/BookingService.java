@@ -3,6 +3,7 @@ package com.example.parking_lot_service.service;
 import com.example.parking_lot_service.config.RabbitMQConfig;
 import com.example.parking_lot_service.dto.request.booking.CreateBookingRequest;
 import com.example.parking_lot_service.entity.BookingEntity;
+import com.example.parking_lot_service.entity.ParkingLotEntity;
 import com.example.parking_lot_service.enums.BookingStatus;
 import com.example.parking_lot_service.repository.BookingRepository;
 import jakarta.transaction.Transactional;
@@ -11,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -23,32 +25,40 @@ public class BookingService {
     private final BookingRepository bookingRepository;
     private final ParkingLotService parkingLotService;
     private final RabbitTemplate rabbitTemplate;
+    private final PriceBlockService priceBlockService;
 
     @Transactional
-    public BookingEntity bookParkingLot(CreateBookingRequest request) {
+    public void bookParkingLot(CreateBookingRequest request) {
         LocalDateTime now = LocalDateTime.now();
         Long parkingLotId = request.getParkingLotId();
-
+        ParkingLotEntity parkingLotEntity = parkingLotService.findById(parkingLotId);
         boolean hasFreeSlot = hasFreeSlot(parkingLotId);
 
         if (!hasFreeSlot) {
             throw new IllegalStateException("Bãi đã hết chỗ");
         }
+
         LocalDateTime timeStartOrder = request.getTimeStartOrder();
+        Integer duration = request.getDuration();
+        BigDecimal depositMoneyAmount = priceBlockService
+                .calculateFeeWhenDeposit(timeStartOrder,
+                        timeStartOrder.plusMinutes(duration),
+                        parkingLotId,
+                        parkingLotEntity.getPriceDefault());
+
         BookingEntity booking = BookingEntity.builder()
                 .userId(request.getUserId())
-                .parkingLotId(request.getParkingLotId())
+                .parkingLotId(parkingLotId)
                 .timeStartOrder(timeStartOrder)
                 .time(now)
                 .duration(request.getDuration())
-                .price(request.getPrice())
+                .price(depositMoneyAmount)
                 .status(BookingStatus.SUCCESS)
                 .build();
 
         bookingRepository.save(booking);
         parkingLotService.decreaseAvailableSlots(parkingLotId);
         bookingSlot(timeStartOrder, booking.getId());
-        return booking;
     }
 
     public boolean hasFreeSlot(Long parkingLotId) {

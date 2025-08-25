@@ -59,7 +59,7 @@ public class ParkingLotService {
                 .latitude(requestDto.getLatitude())
                 .longitude(requestDto.getLongitude())
                 .capacity(totalSlots)
-                .pricePerHour(requestDto.getPricePerHour())
+                .priceDefault(requestDto.getPricePerHour())
                 .status(ParkingLotStatus.PENDING_VERIFICATION)
                 .createdAt(new Date())
                 .build());

@@ -36,7 +36,7 @@ public class ParkingLotEntity {
     private Integer capacity;
     private Integer available;
 
-    private BigDecimal pricePerHour;
+    private BigDecimal priceDefault;
 
     @Enumerated(EnumType.STRING)
     private ParkingLotStatus status; // ACTIVE, INACTIVE, PENDING_VERIFICATION

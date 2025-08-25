@@ -9,4 +9,5 @@
     <include file="/liquibase/parking_slot/parking_slot.xml"/>
     <include file="/liquibase/booking/booking.xml"/>
     <include file="/liquibase/order_table/order.xml"/>
+    <include file="/liquibase/price_block/price_block.xml"/>
 </databaseChangeLog>
