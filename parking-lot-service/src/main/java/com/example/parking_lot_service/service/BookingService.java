@@ -2,6 +2,7 @@ package com.example.parking_lot_service.service;
 
 import com.example.parking_lot_service.config.RabbitMQConfig;
 import com.example.parking_lot_service.dto.request.booking.CreateBookingRequest;
+import com.example.parking_lot_service.dto.response.booking.GetBookingByStatusProjection;
 import com.example.parking_lot_service.entity.BookingEntity;
 import com.example.parking_lot_service.entity.ParkingLotEntity;
 import com.example.parking_lot_service.enums.BookingStatus;
@@ -10,6 +11,9 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -96,6 +100,11 @@ public class BookingService {
 
     public void updateBooking(BookingEntity entity) {
         bookingRepository.save(entity);
+    }
+
+    public Page<GetBookingByStatusProjection> findActiveBooking(int page, int size, BookingStatus bookingStatus) {
+        Pageable pageable = PageRequest.of(page - 1, size);
+        return bookingRepository.findActiveBooking(bookingStatus, pageable);
     }
 }
 
