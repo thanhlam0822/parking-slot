@@ -36,7 +36,7 @@ vnpay_Config:
   vnp_TmnCode: GY3CYYIQ
   vnp_HashSecret: O0USVY5Q1A3TI5LNTTRU2MAELD6QN70W
   vnp_PayUrl: https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
-  vnp_ReturnUrl: https://localhost:5173/
+  vnp_ReturnUrl: https://localhost:5173/booking-ticket
   vnp_ApiUrl: https://sandbox.vnpayment.vn/merchant_webapi/api/transaction
   ipn-Url: https://70bfbb8c1410.ngrok-free.app/vnpay-service/vnpay/IPN
 

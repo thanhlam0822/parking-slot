@@ -21,11 +21,20 @@ public interface BookingRepository extends JpaRepository<BookingEntity, Long> {
             FROM booking b
                      JOIN parking_lot.parking_lot pl ON pl.id = b.parking_lot_id
             WHERE b.status = :status
+            AND b.user_id = :userId
+            ORDER BY IF(DATE(b.time_start_order) = CURDATE(), 0, 1),
+                     CASE
+                         WHEN DATE(b.time_start_order) = CURDATE()
+                             THEN ABS(TIMESTAMPDIFF(SECOND, b.time_start_order, NOW())) END,
+                     CASE
+                         WHEN DATE(b.time_start_order) <> CURDATE()
+                             THEN b.time_start_order END DESC
             """, nativeQuery = true, countQuery = """
             SELECT count(*)
             FROM booking b
                      JOIN parking_lot.parking_lot pl ON pl.id = b.parking_lot_id
             WHERE b.status = :status
+            AND b.user_id = :userId
             """)
-    Page<GetBookingByStatusProjection> findActiveBooking(BookingStatus status, Pageable pageable);
+    Page<GetBookingByStatusProjection> findActiveBooking(BookingStatus status, Pageable pageable, Long userId);
 }

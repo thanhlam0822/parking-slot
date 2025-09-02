@@ -20,6 +20,7 @@ import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -58,6 +59,7 @@ public class BookingService {
                 .duration(request.getDuration())
                 .price(depositMoneyAmount)
                 .status(BookingStatus.SUCCESS)
+                .code(UUID.randomUUID().toString())
                 .build();
 
         bookingRepository.save(booking);
@@ -102,9 +104,12 @@ public class BookingService {
         bookingRepository.save(entity);
     }
 
-    public Page<GetBookingByStatusProjection> findActiveBooking(int page, int size, BookingStatus bookingStatus) {
+    public Page<GetBookingByStatusProjection> findActiveBooking(int page,
+                                                                int size,
+                                                                BookingStatus bookingStatus,
+                                                                Long userId) {
         Pageable pageable = PageRequest.of(page - 1, size);
-        return bookingRepository.findActiveBooking(bookingStatus, pageable);
+        return bookingRepository.findActiveBooking(bookingStatus, pageable, userId);
     }
 }
 

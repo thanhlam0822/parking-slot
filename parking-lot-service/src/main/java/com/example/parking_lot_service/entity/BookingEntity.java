@@ -21,7 +21,7 @@ public class BookingEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
+    private String code;
     private Long userId;
 
     private Long parkingLotId;

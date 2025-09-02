@@ -24,5 +24,11 @@
             <column name="price" type="DECIMAL(10,2)"/>
         </createTable>
     </changeSet>
-
+    <changeSet id="add-column-code-booking" author="lamct">
+        <addColumn tableName="booking">
+            <column name="code" type="VARCHAR(36)">
+                <constraints unique="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>

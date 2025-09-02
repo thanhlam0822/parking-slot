@@ -24,6 +24,10 @@ public class BookingController {
                                                                                 @RequestParam int size,
                                                                                 @RequestParam BookingStatus bookingStatus,
                                                                                 @AuthenticationPrincipal CustomUserDetails currentUser) {
-        return ResponseEntity.ok(bookingService.findActiveBooking(page, size, bookingStatus));
+        return ResponseEntity.ok(bookingService.findActiveBooking(
+                page,
+                size,
+                bookingStatus,
+                currentUser.getUserId()));
     }
 }
