@@ -2,7 +2,6 @@ package com.example.parking_lot_service.dto.response.booking;
 
 import com.example.parking_lot_service.enums.BookingStatus;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public interface BookingDetail {

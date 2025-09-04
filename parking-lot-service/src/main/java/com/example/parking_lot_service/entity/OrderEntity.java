@@ -1,9 +1,7 @@
 package com.example.parking_lot_service.entity;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -13,6 +11,8 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class OrderEntity {
 
     @Id
@@ -25,9 +25,9 @@ public class OrderEntity {
 
     private LocalDateTime endTime;
 
-    private Integer deviceIdIn;
+    private Long deviceIdIn;
 
-    private Integer deviceIdOut;
+    private Long deviceIdOut;
 
     private Long parkingLotId;
 
