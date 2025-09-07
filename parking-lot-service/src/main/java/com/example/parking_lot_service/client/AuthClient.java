@@ -11,4 +11,7 @@ import java.util.List;
 public interface AuthClient {
     @GetMapping(value = "/auth/get-by-id-in")
     List<AuthDto> getByIdIn(@RequestParam List<Long> ids);
+
+    @GetMapping(value = "/auth/find-by-id")
+    AuthDto findById(@RequestParam Long id);
 }

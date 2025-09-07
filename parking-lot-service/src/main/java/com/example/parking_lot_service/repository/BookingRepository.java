@@ -9,12 +9,14 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.util.Optional;
+
 @Repository
 public interface BookingRepository extends JpaRepository<BookingEntity, Long> {
     @Query(value = """
             SELECT b.time_start_order                                     as timeStartOrder,
                    pl.name                                                as name,
-                   b.id                                                   as id,
+                   b.code                                                   as code,
                    b.status                                               as status,
                    DATE_ADD(b.time_start_order, INTERVAL duration MINUTE) AS timeEndOrder,
                    pl.address                                             as address
@@ -37,4 +39,6 @@ public interface BookingRepository extends JpaRepository<BookingEntity, Long> {
             AND b.user_id = :userId
             """)
     Page<GetBookingByStatusProjection> findActiveBooking(BookingStatus status, Pageable pageable, Long userId);
+
+    Optional<BookingEntity> findByCode(String code);
 }

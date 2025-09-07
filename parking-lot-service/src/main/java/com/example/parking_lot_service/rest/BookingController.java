@@ -1,5 +1,6 @@
 package com.example.parking_lot_service.rest;
 
+import com.example.parking_lot_service.dto.response.booking.BookingDetail;
 import com.example.parking_lot_service.dto.response.booking.GetBookingByStatusProjection;
 import com.example.parking_lot_service.enums.BookingStatus;
 import com.example.parking_lot_service.security.CustomUserDetails;
@@ -29,5 +30,10 @@ public class BookingController {
                 size,
                 bookingStatus,
                 currentUser.getUserId()));
+    }
+
+    @GetMapping("/get-booking-detail")
+    public ResponseEntity<BookingDetail> getBookingDetail(@RequestParam String code) {
+        return ResponseEntity.ok(bookingService.getBookingDetail(code));
     }
 }

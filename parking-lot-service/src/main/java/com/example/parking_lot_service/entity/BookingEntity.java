@@ -26,7 +26,6 @@ public class BookingEntity {
 
     private Long parkingLotId;
 
-
     private LocalDateTime timeStartOrder;
 
     @Enumerated(EnumType.STRING)

@@ -1,34 +1,19 @@
 package com.example.parking_lot_service.dto.response.booking;
 
-import com.example.parking_lot_service.enums.BookingStatus;
+import com.example.parking_lot_service.dto.response.auth.AuthDto;
+import com.example.parking_lot_service.dto.response.user.UserDto;
+import com.example.parking_lot_service.entity.BookingEntity;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.Setter;
 
-import java.time.LocalDateTime;
-
-public interface BookingDetail {
-    @SuppressWarnings("unused")
-    Long getId();
-
-    @SuppressWarnings("unused")
-    String getCode();
-
-    @SuppressWarnings("unused")
-    LocalDateTime getCreatedTime();
-
-    @SuppressWarnings("unused")
-    BookingStatus getStatus();
-
-    @SuppressWarnings("unused")
-    String getUserName();
-
-    @SuppressWarnings("unused")
-    String getEmail();
-//    SELECT b.time   AS createdTime,
-//    b.code   AS code,
-//    b.status AS status,
-//    u.name   as userName,
-//    a.email  as email
-//    FROM booking b
-//    JOIN users u ON b.user_id = u.id
-//    JOIN auth a ON b.user_id = a.id
-//    WHERE b.user_id = :userId
+@Builder
+@AllArgsConstructor
+@Getter
+@Setter
+public class BookingDetail {
+    private BookingEntity booking;
+    private UserDto userDto;
+    private AuthDto authDto;
 }

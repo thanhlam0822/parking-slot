@@ -8,8 +8,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
-@FeignClient(value = "user-service",configuration = FeignClientConfig.class)
+@FeignClient(value = "user-service", configuration = FeignClientConfig.class)
 public interface UserClient {
     @GetMapping(value = "/user/find-by-id-in")
     List<UserDto> findByIdIn(@RequestParam List<Long> ids);
+
+    @GetMapping(value = "/user/find-by-id")
+    UserDto findById(@RequestParam Long id);
 }

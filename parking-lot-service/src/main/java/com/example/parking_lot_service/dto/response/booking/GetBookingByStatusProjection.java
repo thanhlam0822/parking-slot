@@ -12,7 +12,7 @@ public interface GetBookingByStatusProjection {
     String getName();
 
     @SuppressWarnings("unused")
-    Long getId();
+    String getCode();
 
     @SuppressWarnings("unused")
     BookingStatus getStatus();

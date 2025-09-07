@@ -1,12 +1,18 @@
 package com.example.parking_lot_service.service;
 
+import com.example.parking_lot_service.client.AuthClient;
+import com.example.parking_lot_service.client.UserClient;
 import com.example.parking_lot_service.config.RabbitMQConfig;
 import com.example.parking_lot_service.dto.request.booking.CreateBookingRequest;
+import com.example.parking_lot_service.dto.response.auth.AuthDto;
+import com.example.parking_lot_service.dto.response.booking.BookingDetail;
 import com.example.parking_lot_service.dto.response.booking.GetBookingByStatusProjection;
+import com.example.parking_lot_service.dto.response.user.UserDto;
 import com.example.parking_lot_service.entity.BookingEntity;
 import com.example.parking_lot_service.entity.ParkingLotEntity;
 import com.example.parking_lot_service.enums.BookingStatus;
 import com.example.parking_lot_service.repository.BookingRepository;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,6 +37,8 @@ public class BookingService {
     private final ParkingLotService parkingLotService;
     private final RabbitTemplate rabbitTemplate;
     private final PriceBlockService priceBlockService;
+    private final UserClient userClient;
+    private final AuthClient authClient;
 
     @Transactional
     public void bookParkingLot(CreateBookingRequest request) {
@@ -110,6 +118,21 @@ public class BookingService {
                                                                 Long userId) {
         Pageable pageable = PageRequest.of(page - 1, size);
         return bookingRepository.findActiveBooking(bookingStatus, pageable, userId);
+    }
+
+    public BookingDetail getBookingDetail(String code) {
+        BookingEntity bookingEntity = bookingRepository
+                .findByCode(code)
+                .orElseThrow(() -> new EntityNotFoundException("Booking not found with id: " + code));
+        Long userId = bookingEntity.getUserId();
+        UserDto userDto = userClient.findById(userId);
+        AuthDto authDto = authClient.findById(userId);
+        return BookingDetail
+                .builder()
+                .booking(bookingEntity)
+                .userDto(userDto)
+                .authDto(authDto)
+                .build();
     }
 }
 
