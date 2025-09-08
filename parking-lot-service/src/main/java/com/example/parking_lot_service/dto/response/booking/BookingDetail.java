@@ -8,6 +8,8 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.math.BigDecimal;
+
 @Builder
 @AllArgsConstructor
 @Getter
@@ -16,4 +18,7 @@ public class BookingDetail {
     private BookingEntity booking;
     private UserDto userDto;
     private AuthDto authDto;
+    private BigDecimal tempTotalPrice;
+    private BigDecimal deposit;
+    private BigDecimal realTotalPrice;
 }

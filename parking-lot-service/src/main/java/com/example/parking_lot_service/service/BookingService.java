@@ -9,6 +9,7 @@ import com.example.parking_lot_service.dto.response.booking.BookingDetail;
 import com.example.parking_lot_service.dto.response.booking.GetBookingByStatusProjection;
 import com.example.parking_lot_service.dto.response.user.UserDto;
 import com.example.parking_lot_service.entity.BookingEntity;
+import com.example.parking_lot_service.entity.OrderEntity;
 import com.example.parking_lot_service.entity.ParkingLotEntity;
 import com.example.parking_lot_service.enums.BookingStatus;
 import com.example.parking_lot_service.repository.BookingRepository;
@@ -37,6 +38,7 @@ public class BookingService {
     private final ParkingLotService parkingLotService;
     private final RabbitTemplate rabbitTemplate;
     private final PriceBlockService priceBlockService;
+    private final OrderService orderService;
     private final UserClient userClient;
     private final AuthClient authClient;
 
@@ -53,11 +55,14 @@ public class BookingService {
 
         LocalDateTime timeStartOrder = request.getTimeStartOrder();
         Integer duration = request.getDuration();
-        BigDecimal depositMoneyAmount = priceBlockService
-                .calculateFeeWhenDeposit(timeStartOrder,
+
+        BigDecimal totalMoneyAmount = priceBlockService
+                .calculateSumParkingFee(timeStartOrder,
                         timeStartOrder.plusMinutes(duration),
                         parkingLotId,
                         parkingLotEntity.getPriceDefault());
+
+        BigDecimal depositMoneyAmount = priceBlockService.calculateFeeWhenDeposit(totalMoneyAmount);
 
         BookingEntity booking = BookingEntity.builder()
                 .userId(request.getUserId())
@@ -68,6 +73,7 @@ public class BookingService {
                 .price(depositMoneyAmount)
                 .status(BookingStatus.SUCCESS)
                 .code(UUID.randomUUID().toString())
+                .totalPrice(totalMoneyAmount)
                 .build();
 
         bookingRepository.save(booking);
@@ -132,7 +138,17 @@ public class BookingService {
                 .booking(bookingEntity)
                 .userDto(userDto)
                 .authDto(authDto)
+                .deposit(bookingEntity.getPrice())
+                .tempTotalPrice(bookingEntity.getTotalPrice())
+                .realTotalPrice(calculateRealTotalPrice(bookingEntity.getId()))
                 .build();
+    }
+
+    public BigDecimal calculateRealTotalPrice(Long bookingId) {
+        Optional<OrderEntity> orderEntityOptional = orderService.findByBookingId(bookingId);
+        if (orderEntityOptional.isEmpty()) return null;
+        OrderEntity orderEntity = orderEntityOptional.get();
+        return orderEntity.getFee();
     }
 }
 

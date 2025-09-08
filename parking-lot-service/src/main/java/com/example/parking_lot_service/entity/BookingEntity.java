@@ -36,4 +36,5 @@ public class BookingEntity {
     private Integer duration;
 
     private BigDecimal price;
+    private BigDecimal totalPrice;
 }

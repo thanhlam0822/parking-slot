@@ -21,12 +21,8 @@ public class PriceBlockService {
 
     private final PriceBlockRepository repository;
 
-    public BigDecimal calculateFeeWhenDeposit(LocalDateTime bookingStart,
-                                              LocalDateTime bookingEnd,
-                                              Long parkingLotId,
-                                              BigDecimal defaultPrice) {
-        BigDecimal total = calculateSumParkingFee(bookingStart, bookingEnd, parkingLotId, defaultPrice);
-        return total.multiply(BigDecimal.valueOf(0.8)).setScale(0, RoundingMode.HALF_UP);
+    public BigDecimal calculateFeeWhenDeposit(BigDecimal totalFee) {
+        return totalFee.multiply(BigDecimal.valueOf(0.8)).setScale(0, RoundingMode.HALF_UP);
     }
 
     public BigDecimal calculateSumParkingFee(
