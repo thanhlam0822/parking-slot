@@ -34,3 +34,9 @@ eureka:
 jwt:
   secret: tSt1aAz+tedlhujmkxtYr+8lWd2msp/QDqJpyiyTSfzEBJZZ/M8dQee/hrhCXrr3lIev/6JnJ3RDQXY/weyhOQ==
   expired: 64000000000
+
+keycloak:
+  url: http://localhost:8080
+  realm: parking-lot
+  client-id: parking-lot-client
+  client-secret: c7ehkntjFNqUTcw76Kj69HlCIsWdcKeA
