@@ -98,8 +98,10 @@ public class AuthController {
         redisTemplate.opsForHash().put("session:" + sessionId, "refresh_token", refreshToken);
         Cookie cookie = new Cookie("SESSION_ID", sessionId);
         cookie.setHttpOnly(true);
-        cookie.setSecure(false);
+        cookie.setSecure(true);
         cookie.setPath("/");
+        cookie.setDomain("localhost");
+        cookie.setAttribute("SameSite", "None");
         response.addCookie(cookie);
 
         return ResponseEntity.ok(Map.of("message", "Login success"));

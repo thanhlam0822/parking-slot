@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: 8088
 
 spring:
   data:
@@ -38,9 +38,6 @@ spring:
         locator:
           enabled: true
           lower-case-service-id: true
-  security:
-    jwt:
-      secret: tSt1aAz+tedlhujmkxtYr+8lWd2msp/QDqJpyiyTSfzEBJZZ/M8dQee/hrhCXrr3lIev/6JnJ3RDQXY/weyhOQ==
 
   liquibase:
     enabled: true

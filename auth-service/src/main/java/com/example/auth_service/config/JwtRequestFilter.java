@@ -20,7 +20,7 @@ import java.io.IOException;
 import java.util.List;
 
 @Slf4j
-@Component
+//@Component
 @NonNullApi
 @RequiredArgsConstructor
 public class JwtRequestFilter extends OncePerRequestFilter {

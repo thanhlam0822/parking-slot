@@ -9,9 +9,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class JwtUtil {
 
-    @Value("${jwt.secret}")
+//    @Value("${jwt.secret}")
     private String secret;
-    @Value("${jwt.expired}")
+//    @Value("${jwt.expired}")
     private Long jwtExpiration;
 
 

@@ -11,7 +11,7 @@ import java.util.function.Function;
 @Component
 public class JwtUtil {
 
-    @Value("${spring.security.jwt.secret}")
+//    @Value("${spring.security.jwt.secret}")
     private String secret;
 
     public String extractUsername(String token) {
