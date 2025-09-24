@@ -27,4 +27,5 @@ public class BookingPaymentTransactionEntity {
     @Enumerated(EnumType.STRING)
     private PaymentStatus paymentStatus;
     private String txnRef;
+    private String licensePlate;
 }

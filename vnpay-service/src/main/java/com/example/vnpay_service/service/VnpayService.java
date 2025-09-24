@@ -169,6 +169,7 @@ public class VnpayService {
                                         .duration(entity.getDuration())
                                         .price(entity.getPrice())
                                         .userId(entity.getUserId())
+                                        .licensePlate(entity.getLicensePlate())
                                         .build();
                         kafkaTemplate.send("deposit-succeeded-topic", createBookingRequestDto);
                         bookingPaymentTransactionService

@@ -33,5 +33,9 @@
             </column>
         </createTable>
     </changeSet>
-
+    <changeSet id="booking-payment-transaction-add-column-license-plate" author="lamct">
+        <addColumn tableName="booking_payment_transaction">
+            <column name="license_plate" type="varchar(255)"/>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>

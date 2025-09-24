@@ -24,6 +24,7 @@ public class BookingPaymentTransactionService {
                 .price(requestDto.getPrice())
                 .paymentStatus(PaymentStatus.PENDING)
                 .txnRef(requestDto.getTxnRef())
+                .licensePlate(requestDto.getLicensePlate())
                 .build();
         repository.save(entity);
     }

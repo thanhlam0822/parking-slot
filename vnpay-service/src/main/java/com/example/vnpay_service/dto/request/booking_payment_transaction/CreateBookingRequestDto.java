@@ -14,4 +14,5 @@ public class CreateBookingRequestDto {
     private Integer duration;
     private BigDecimal price;
     private Long userId;
+    private String licensePlate;
 }

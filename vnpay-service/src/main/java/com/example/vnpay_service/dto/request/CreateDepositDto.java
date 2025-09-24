@@ -14,4 +14,5 @@ public class CreateDepositDto {
     private Long parkingLotId;
     private LocalDateTime timeStartOrder;
     private Integer duration;
+    private String licensePlate;
 }

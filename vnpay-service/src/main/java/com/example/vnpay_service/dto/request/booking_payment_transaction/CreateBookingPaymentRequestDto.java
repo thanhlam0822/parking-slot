@@ -16,4 +16,5 @@ public class CreateBookingPaymentRequestDto {
     private Integer duration;
     private BigDecimal price;
     private String txnRef;
+    private String licensePlate;
 }
