@@ -74,6 +74,7 @@ public class BookingService {
                 .status(BookingStatus.SUCCESS)
                 .code(UUID.randomUUID().toString())
                 .totalPrice(totalMoneyAmount)
+                .licensePlate(request.getLicensePlate())
                 .build();
 
         bookingRepository.save(booking);

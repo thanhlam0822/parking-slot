@@ -37,4 +37,5 @@ public class BookingEntity {
 
     private BigDecimal price;
     private BigDecimal totalPrice;
+    private String licensePlate;
 }
