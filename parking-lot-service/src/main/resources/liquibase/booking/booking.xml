@@ -38,4 +38,10 @@
             <column name="total_price" type="DECIMAL(10,2)"/>
         </addColumn>
     </changeSet>
+
+    <changeSet id="add-column-license-plate-booking" author="lamct">
+        <addColumn tableName="booking">
+            <column name="license_plate" type="varchar(255)"/>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>
