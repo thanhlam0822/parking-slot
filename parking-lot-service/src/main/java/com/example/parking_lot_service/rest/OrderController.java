@@ -17,15 +17,10 @@ import java.util.Map;
 public class OrderController {
     private final OrderService orderService;
 
-    @PostMapping("/save-order")
-    public void saveOrder(@RequestBody SaveOrderRequestDto requestDto) {
-        orderService.saveOrder(requestDto);
-    }
-
-    @PostMapping("/get-license-plate")
-    public ResponseEntity<Void> handlePlate(@RequestBody Map<String, String> body) {
+    @PostMapping("/user-check-in")
+    public ResponseEntity<Void> userCheckIn(@RequestBody Map<String, String> body) {
         String plate = body.get("plate");
-        System.err.println("Nhận được biển số: " + plate);
+        orderService.userCheckIn(plate, null, null);
         return ResponseEntity.ok().build();
     }
 }

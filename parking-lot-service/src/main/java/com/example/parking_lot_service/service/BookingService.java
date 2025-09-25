@@ -151,5 +151,9 @@ public class BookingService {
         OrderEntity orderEntity = orderEntityOptional.get();
         return orderEntity.getFee();
     }
+
+    public Optional<BookingEntity> findByLicensePlateToday(String licensePlate) {
+        return bookingRepository.findByLicensePlate(licensePlate);
+    }
 }
 

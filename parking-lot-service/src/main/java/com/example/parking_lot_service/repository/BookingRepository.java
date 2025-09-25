@@ -41,4 +41,13 @@ public interface BookingRepository extends JpaRepository<BookingEntity, Long> {
     Page<GetBookingByStatusProjection> findActiveBooking(BookingStatus status, Pageable pageable, Long userId);
 
     Optional<BookingEntity> findByCode(String code);
+
+    @Query(value = """
+            SELECT *
+            FROM booking
+            WHERE license_plate = :licensePlate
+              AND DATE(time) = CURRENT_DATE
+              AND status = 'SUCCESS';
+            """, nativeQuery = true)
+    Optional<BookingEntity> findByLicensePlate(String licensePlate);
 }
