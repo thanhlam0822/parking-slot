@@ -29,13 +29,15 @@ public class OrderService {
     public void saveOrder(String licensePlate,
                           Long deviceIdIn,
                           Long deviceIdOut,
-                          Long bookingId) {
+                          Long bookingId,
+                          Long parkingLotId) {
         OrderEntity orderEntity = OrderEntity
                 .builder()
                 .licensePlate(licensePlate)
                 .startTime(LocalDateTime.now())
                 .deviceIdIn(deviceIdIn)
-                .parkingLotId(deviceIdOut)
+                .deviceIdOut(deviceIdOut)
+                .parkingLotId(parkingLotId)
                 .fee(new BigDecimal(0))
                 .bookingId(bookingId)
                 .build();
@@ -55,6 +57,6 @@ public class OrderService {
         Long bookingId = bookingEntity.getId();
         Optional<OrderEntity> orderOptional = findByBookingId(bookingId);
         if (orderOptional.isPresent()) return;
-        saveOrder(licensePlate, deviceIdIn, deviceIdOut, bookingId);
+        saveOrder(licensePlate, deviceIdIn, deviceIdOut, bookingId, bookingEntity.getParkingLotId());
     }
 }
