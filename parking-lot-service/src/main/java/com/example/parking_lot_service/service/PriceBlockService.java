@@ -1,8 +1,12 @@
 package com.example.parking_lot_service.service;
 
+import com.example.parking_lot_service.dto.request.price_block.GetPriceInfoRequestDto;
+import com.example.parking_lot_service.entity.ParkingLotEntity;
 import com.example.parking_lot_service.entity.PriceBlockEntity;
 import com.example.parking_lot_service.repository.PriceBlockRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -19,7 +23,26 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class PriceBlockService {
 
-    private final PriceBlockRepository repository;
+    private PriceBlockRepository repository;
+    private ParkingLotService parkingLotService;
+
+    @Autowired
+    public PriceBlockService(@Lazy PriceBlockRepository repository,
+                             @Lazy ParkingLotService parkingLotService) {
+        this.repository = repository;
+        this.parkingLotService = parkingLotService;
+    }
+
+    public Map<String, BigDecimal> getPriceInfoWhenBooking(GetPriceInfoRequestDto requestDto) {
+        Long parkingLotId = requestDto.getParkingLotId();
+        LocalDateTime bookingEnd = requestDto.getBookingStart().plusMinutes(requestDto.getDuration());
+        ParkingLotEntity parkingLotEntity = parkingLotService.findById(parkingLotId);
+        BigDecimal totalFee = calculateSumParkingFee(requestDto.getBookingStart(), bookingEnd, parkingLotId, parkingLotEntity.getPriceDefault());
+        BigDecimal depositFee = calculateFeeWhenDeposit(totalFee);
+        return Map.of(
+                "totalFee", totalFee, "depositFee", depositFee
+        );
+    }
 
     public BigDecimal calculateFeeWhenDeposit(BigDecimal totalFee) {
         return totalFee.multiply(BigDecimal.valueOf(0.8)).setScale(0, RoundingMode.HALF_UP);
@@ -30,7 +53,7 @@ public class PriceBlockService {
             LocalDateTime bookingEnd,
             Long parkingLotId,
             BigDecimal defaultPrice) {
-        List<PriceBlockEntity> blocks = repository.findByParkingLotId(parkingLotId);
+        List<PriceBlockEntity> blocks = findByParkingLotId(parkingLotId);
 
         Map<LocalTime, BigDecimal> priceMap = blocks.stream()
                 .collect(Collectors.toMap(
@@ -61,5 +84,9 @@ public class PriceBlockService {
         }
 
         return total;
+    }
+
+    List<PriceBlockEntity> findByParkingLotId(Long parkingLotId) {
+        return repository.findByParkingLotId(parkingLotId);
     }
 }

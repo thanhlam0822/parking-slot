@@ -5,6 +5,7 @@ import com.example.parking_lot_service.client.UserClient;
 import com.example.parking_lot_service.dto.request.parking_lot.CreateParkingLotRequestDto;
 import com.example.parking_lot_service.dto.request.parking_lot.GetParkingLotsRequestDto;
 import com.example.parking_lot_service.dto.response.auth.AuthDto;
+import com.example.parking_lot_service.dto.response.parking_lot.ParkingLotDetailDto;
 import com.example.parking_lot_service.dto.response.parking_lot.UnverifiedParkingLotDto;
 import com.example.parking_lot_service.dto.response.user.UserDto;
 import com.example.parking_lot_service.entity.ParkingLotEntity;
@@ -26,6 +27,7 @@ import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -37,16 +39,19 @@ public class ParkingLotService {
     private ParkingLotVerificationService parkingLotVerificationService;
     private AuthClient authClient;
     private UserClient userClient;
+    private PriceBlockService priceBlockService;
 
     @Autowired
     public ParkingLotService(@Lazy ParkingLotRepository repository,
                              @Lazy ParkingLotVerificationService parkingLotVerificationService,
                              @Lazy AuthClient authClient,
-                             @Lazy UserClient userClient) {
+                             @Lazy UserClient userClient,
+                             @Lazy PriceBlockService priceBlockService) {
         this.repository = repository;
         this.parkingLotVerificationService = parkingLotVerificationService;
         this.authClient = authClient;
         this.userClient = userClient;
+        this.priceBlockService = priceBlockService;
     }
 
     public ParkingLotEntity create(CreateParkingLotRequestDto requestDto, Long userId) {
@@ -156,5 +161,26 @@ public class ParkingLotService {
     @Transactional
     public void incrementAvailable(Long id) {
         repository.incrementAvailable(id);
+    }
+
+    public ParkingLotDetailDto getParkingLotDetail(Long parkingLotId) {
+        Optional<ParkingLotEntity> detailOptional = repository.findById(parkingLotId);
+        if (detailOptional.isEmpty()) {
+            throw new NotFoundException("Parking lot detail not found");
+        }
+        ParkingLotEntity detail = detailOptional.get();
+        return ParkingLotDetailDto
+                .builder()
+                .id(parkingLotId)
+                .name(detail.getName())
+                .address(detail.getAddress())
+                .available(detail.getAvailable())
+                .latitude(detail.getLatitude())
+                .longitude(detail.getLongitude())
+                .priceDefault(detail.getPriceDefault())
+                .rate(5.0)
+                .reviewCount(100L)
+                .priceBlocks(priceBlockService.findByParkingLotId(parkingLotId))
+                .build();
     }
 }

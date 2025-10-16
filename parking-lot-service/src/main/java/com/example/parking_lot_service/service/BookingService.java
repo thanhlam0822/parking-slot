@@ -87,10 +87,10 @@ public class BookingService {
     }
 
     public void bookingSlot(LocalDateTime timeStartOrder, Long bookingId) {
+        LocalDateTime now = LocalDateTime.now();
         LocalDateTime executeTime = timeStartOrder.plusMinutes(2);
-
         long delayMillis = Duration.between(
-                timeStartOrder,
+                now,
                 executeTime
         ).toMillis();
 
