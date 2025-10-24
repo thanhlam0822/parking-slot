@@ -39,6 +39,7 @@ public class VnpayService {
     private final KafkaTemplate<String, Object> kafkaTemplate;
     private final BookingPaymentTransactionService bookingPaymentTransactionService;
     private final VnpayConfig vnpayConfig;
+    private final NotificationService notificationService;
 
     public BaseResponse<String> startDeposit(CreateDepositDto dto, HttpServletRequest req, Long userId) {
         final String vnp_Version = "2.1.0";
@@ -89,7 +90,7 @@ public class VnpayService {
                 .parkingLotId(dto.getParkingLotId())
                 .timeStartOrder(dto.getTimeStartOrder())
                 .duration(dto.getDuration())
-                .price(new BigDecimal(50000))
+                .price(new BigDecimal(dto.getAmount()))
                 .txnRef(vnp_TxnRef)
                 .build();
         bookingPaymentTransactionService.createBookingPaymentTransaction(createBookingPaymentRequestDto, userId);
@@ -174,6 +175,8 @@ public class VnpayService {
                         kafkaTemplate.send("deposit-succeeded-topic", createBookingRequestDto);
                         bookingPaymentTransactionService
                                 .updateBookingPaymentTransactionStatus(entity, PaymentStatus.SUCCESS);
+                        notificationService
+                                .sendPushNotification("e6rNOLnWSGiFm6zIpk7_MK:APA91bEalxkppCSKisHG2TmsfrNjnJwqxD2Stv4kC53UMAkSRMHh9oG27Rk-Y8P0uSxr7zKK-F7Vl3NbFDSdsMC8Vn0WPPFlnippENq3lUldMh5RwRM37Ks", "Thanh toán thành công", "Giao dịch #" + txnRef + " đã hoàn tất!");
                     });
                 } else {
                     optional.ifPresent(entity
@@ -189,5 +192,14 @@ public class VnpayService {
             response.put("Message", "Unknown error");
         }
         return response;
+    }
+
+    public BookingPaymentTransactionEntity getPaymentResult(String txnRef) {
+        return bookingPaymentTransactionService.findByTxnRef(txnRef).orElse(null);
+    }
+
+    public void testSendNotification() {
+        notificationService
+                .sendPushNotification("e6rNOLnWSGiFm6zIpk7_MK:APA91bEalxkppCSKisHG2TmsfrNjnJwqxD2Stv4kC53UMAkSRMHh9oG27Rk-Y8P0uSxr7zKK-F7Vl3NbFDSdsMC8Vn0WPPFlnippENq3lUldMh5RwRM37Ks", "Thanh toán thành công", "Giao dịch #1234 đã hoàn tất!");
     }
 }
