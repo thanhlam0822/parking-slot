@@ -50,9 +50,6 @@ public class ParkingLotVerificationService {
         parkingLotEntity.setStatus(ParkingLotStatus.ACTIVE);
         parkingLotService.updateParkingLot(parkingLotEntity);
         updateVerificationStatus(verificationId, VerificationStatus.APPROVED, requestDto.getNote(), adminId);
-        parkingSlotService.saveParkingSlotWhenCreateParkingSlot(
-                parkingLotEntity.getCapacity(),
-                parkingLotId);
     }
 
     public void rejectParkingLot(Long verificationId, String note, Long adminId) {

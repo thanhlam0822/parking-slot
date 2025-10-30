@@ -1,5 +1,6 @@
 package com.example.parking_lot_service.service;
 
+import com.example.parking_lot_service.dto.request.parking_slot.SaveSlotRequestDto;
 import com.example.parking_lot_service.entity.ParkingLotEntity;
 import com.example.parking_lot_service.entity.ParkingSlotEntity;
 import com.example.parking_lot_service.enums.ParkingSlotStatus;
@@ -28,19 +29,20 @@ public class ParkingSlotService {
         this.parkingLotService = parkingLotService;
     }
 
-    public void saveParkingSlotWhenCreateParkingSlot(int totalSlots, long parkingLotId) {
-        List<ParkingSlotEntity> entities = new ArrayList<>();
-        for (int i = 1; i <= totalSlots; i++) {
-            ParkingSlotEntity slot = ParkingSlotEntity
+    public void saveParkingSlots(List<SaveSlotRequestDto> slots) {
+        if (slots.isEmpty()) return;
+        List<ParkingSlotEntity> slotEntities = new ArrayList<>();
+        slots.forEach(slot -> {
+            ParkingSlotEntity slotEntity = ParkingSlotEntity
                     .builder()
-                    .parkingLotId(parkingLotId)
-                    .slotCode(DEFAULT_SLOT_PREFIX + i)
+                    .slotCode(slot.getSlotCode())
+                    .parkingLotId(slot.getParkingLotId())
+                    .level("1")
                     .status(ParkingSlotStatus.FREE)
                     .build();
-            entities.add(slot);
-        }
-        if (entities.isEmpty()) return;
-        repository.saveAll(entities);
+            slotEntities.add(slotEntity);
+        });
+        repository.saveAll(slotEntities);
     }
 
     public List<ParkingSlotEntity> getSlots(Long parkingLotId) {
