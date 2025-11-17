@@ -2,6 +2,7 @@ package com.example.parking_lot_service.service;
 
 import com.example.parking_lot_service.dto.request.parking_slot.SaveSlotRequestDto;
 import com.example.parking_lot_service.entity.ParkingLotEntity;
+import com.example.parking_lot_service.entity.ParkingLotPathEntity;
 import com.example.parking_lot_service.entity.ParkingSlotEntity;
 import com.example.parking_lot_service.enums.ParkingSlotStatus;
 import com.example.parking_lot_service.repository.ParkingSlotRepository;
@@ -13,6 +14,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -21,28 +24,46 @@ public class ParkingSlotService {
     private static final String NOT_FOUND_SLOT = "Slot not found";
     private ParkingSlotRepository repository;
     private ParkingLotService parkingLotService;
+    private ParkingLotPathService parkingLotPathService;
 
     @Autowired
     public ParkingSlotService(@Lazy ParkingSlotRepository repository,
-                              @Lazy ParkingLotService parkingLotService) {
+                              @Lazy ParkingLotService parkingLotService,
+                              @Lazy ParkingLotPathService parkingLotPathService) {
         this.repository = repository;
         this.parkingLotService = parkingLotService;
+        this.parkingLotPathService = parkingLotPathService;
     }
 
-    public void saveParkingSlots(List<SaveSlotRequestDto> slots) {
-        if (slots.isEmpty()) return;
-        List<ParkingSlotEntity> slotEntities = new ArrayList<>();
-        slots.forEach(slot -> {
-            ParkingSlotEntity slotEntity = ParkingSlotEntity
-                    .builder()
-                    .slotCode(slot.getSlotCode())
-                    .parkingLotId(slot.getParkingLotId())
-                    .level("1")
-                    .status(ParkingSlotStatus.FREE)
-                    .build();
-            slotEntities.add(slotEntity);
-        });
+    public void saveParkingSlots(SaveSlotRequestDto dto) {
+        Long parkingLotId = dto.getParkingLotId();
+
+        saveNewSlots(dto.getNewSlots(), parkingLotId);
+        deleteSlots(dto.getDeletedSlots());
+    }
+
+    private void saveNewSlots(List<String> newSlots, Long parkingLotId) {
+        if (newSlots == null || newSlots.isEmpty()) return;
+
+        List<ParkingSlotEntity> slotEntities = newSlots.stream()
+                .map(slot -> ParkingSlotEntity.builder()
+                        .slotCode(slot)
+                        .parkingLotId(parkingLotId)
+                        .level("1")
+                        .status(ParkingSlotStatus.FREE)
+                        .build())
+                .toList();
+
         repository.saveAll(slotEntities);
+    }
+
+    private void deleteSlots(List<String> deletedSlots) {
+        if (deletedSlots == null || deletedSlots.isEmpty()) return;
+
+        List<ParkingSlotEntity> entities = repository.findBySlotCodeIn(deletedSlots);
+        if (!entities.isEmpty()) {
+            repository.deleteAll(entities);
+        }
     }
 
     public List<ParkingSlotEntity> getSlots(Long parkingLotId) {
@@ -78,5 +99,21 @@ public class ParkingSlotService {
         }
         if (entities.isEmpty()) return;
         repository.saveAll(entities);
+    }
+
+    public String getNearestParkingSlot(Long parkingLotId, String startNode) {
+        List<ParkingSlotEntity> slotEntities = repository.findByParkingLotId(parkingLotId);
+        Map<String, ParkingSlotStatus> mapSlotStatus = slotEntities.stream()
+                .collect(Collectors.toMap(ParkingSlotEntity::getSlotCode, ParkingSlotEntity::getStatus));
+        return parkingLotPathService.getPathsByStartNode(startNode, parkingLotId)
+                .stream()
+                .map(ParkingLotPathEntity::getToNode)
+                .filter(toNode -> mapSlotStatus.get(toNode) == ParkingSlotStatus.FREE)
+                .findFirst()
+                .orElse(null);
+    }
+
+    public ParkingSlotEntity getSlotByStatus(Long parkingLotId, ParkingSlotStatus status) {
+        return repository.findFirstByParkingLotIdAndStatus(parkingLotId, status);
     }
 }

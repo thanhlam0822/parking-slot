@@ -18,6 +18,7 @@
             <column name="parking_lot_id" type="BIGINT"/>
             <column name="fee" type="DECIMAL(10,2)"/>
             <column name="booking_id" type="INT"/>
+            <column name="status" type="VARCHAR(50)"/>
         </createTable>
     </changeSet>
 

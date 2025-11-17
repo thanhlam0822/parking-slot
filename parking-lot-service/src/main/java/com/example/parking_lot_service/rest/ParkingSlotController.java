@@ -1,12 +1,12 @@
 package com.example.parking_lot_service.rest;
 
 import com.example.parking_lot_service.dto.request.parking_slot.SaveSlotRequestDto;
+import com.example.parking_lot_service.entity.ParkingSlotEntity;
+import com.example.parking_lot_service.enums.ParkingSlotStatus;
 import com.example.parking_lot_service.service.ParkingSlotService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -18,7 +18,23 @@ public class ParkingSlotController {
     private final ParkingSlotService service;
 
     @PostMapping("/save-slots")
-    public void saveSlots(@RequestBody List<SaveSlotRequestDto> slots) {
-        service.saveParkingSlots(slots);
+    public void saveSlots(@RequestBody SaveSlotRequestDto slot) {
+        service.saveParkingSlots(slot);
+    }
+
+    @GetMapping("/get-nearest-slot")
+    public ResponseEntity<String> getNearestParkingSlot(@RequestParam Long parkingLotId, @RequestParam String startNode) {
+        return ResponseEntity.ok(service.getNearestParkingSlot(parkingLotId, startNode));
+    }
+
+    @GetMapping("/get-all-slots")
+    public ResponseEntity<List<ParkingSlotEntity>> getSlots(@RequestParam Long parkingLotId) {
+        return ResponseEntity.ok(service.getSlots(parkingLotId));
+    }
+
+    @GetMapping("/get-slot-by-status")
+    public ResponseEntity<ParkingSlotEntity> getSlotByStatus(@RequestParam Long parkingLotId,
+                                                             @RequestParam ParkingSlotStatus status) {
+        return ResponseEntity.ok(service.getSlotByStatus(parkingLotId, status));
     }
 }

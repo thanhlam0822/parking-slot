@@ -152,7 +152,7 @@ public class BookingService {
         return orderEntity.getFee();
     }
 
-    public Optional<BookingEntity> findByLicensePlateToday(String licensePlate) {
+    public Optional<BookingEntity> findByLicensePlate(String licensePlate) {
         return bookingRepository.findByLicensePlate(licensePlate);
     }
 }

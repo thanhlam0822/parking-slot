@@ -29,4 +29,8 @@ public class ParkingLotPathService {
         });
         repository.saveAll(entities);
     }
+
+    List<ParkingLotPathEntity> getPathsByStartNode(String startNode, Long parkingLotId) {
+        return repository.getPathsByStartNode(startNode, parkingLotId);
+    }
 }

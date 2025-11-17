@@ -46,8 +46,8 @@ public interface BookingRepository extends JpaRepository<BookingEntity, Long> {
             SELECT *
             FROM booking
             WHERE license_plate = :licensePlate
-              AND DATE(time) = CURRENT_DATE
-              AND status = 'SUCCESS';
+              AND status = 'SUCCESS' ORDER BY time 
+              LIMIT 1;
             """, nativeQuery = true)
     Optional<BookingEntity> findByLicensePlate(String licensePlate);
 }

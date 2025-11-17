@@ -1,5 +1,7 @@
 package com.example.parking_lot_service.entity;
 
+import com.example.parking_lot_service.enums.BookingStatus;
+import com.example.parking_lot_service.enums.OrderStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -34,5 +36,8 @@ public class OrderEntity {
     private BigDecimal fee;
 
     private Long bookingId;
+
+    @Enumerated(EnumType.STRING)
+    private OrderStatus status;
 }
 

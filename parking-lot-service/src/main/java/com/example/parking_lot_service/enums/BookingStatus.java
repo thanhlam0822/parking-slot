@@ -1,5 +1,5 @@
 package com.example.parking_lot_service.enums;
 
 public enum BookingStatus {
-    SUCCESS, CANCEL
+    SUCCESS, CANCEL, COMPLETED
 }
