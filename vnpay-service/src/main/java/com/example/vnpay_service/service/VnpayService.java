@@ -92,6 +92,7 @@ public class VnpayService {
                 .duration(dto.getDuration())
                 .price(new BigDecimal(dto.getAmount()))
                 .txnRef(vnp_TxnRef)
+                .licensePlate(dto.getLicensePlate())
                 .build();
         bookingPaymentTransactionService.createBookingPaymentTransaction(createBookingPaymentRequestDto, userId);
         return BaseResponse.success(paymentUrl);
