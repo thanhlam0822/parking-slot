@@ -8,6 +8,7 @@ import com.example.parking_lot_service.entity.ParkingLotEntity;
 import com.example.parking_lot_service.security.CustomUserDetails;
 import com.example.parking_lot_service.service.ParkingLotService;
 import lombok.RequiredArgsConstructor;
+import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -51,5 +52,14 @@ public class ParkingLotController {
     @GetMapping("/get-parking-lot-detail")
     public ResponseEntity<ParkingLotDetailDto> getParkingLotDetail(@RequestParam Long parkingLotId) {
         return ResponseEntity.ok(parkingLotService.getParkingLotDetail(parkingLotId));
+    }
+
+    @GetMapping("/me/parking-lot")
+    public ResponseEntity<ParkingLotEntity> getMyParkingLot(@AuthenticationPrincipal CustomUserDetails currentUser) {
+        Long ownerId = currentUser.getUserId();
+        ParkingLotEntity parkingLot = parkingLotService.getMyParkingLot(ownerId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy bãi xe của owner: " + ownerId));
+
+        return ResponseEntity.ok(parkingLot);
     }
 }

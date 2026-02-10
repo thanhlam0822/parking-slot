@@ -18,6 +18,9 @@
             <column name="gender" type="VARCHAR(20)"/>
             <column name="address" type="VARCHAR(255)"/>
             <column name="avatar_url" type="VARCHAR(255)"/>
+            <column name="auth_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
         </createTable>
 
     </changeSet>

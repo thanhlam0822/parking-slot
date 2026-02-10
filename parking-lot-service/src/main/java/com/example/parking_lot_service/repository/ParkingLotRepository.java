@@ -8,11 +8,13 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface ParkingLotRepository extends JpaRepository<ParkingLotEntity, Long> {
@@ -68,4 +70,6 @@ public interface ParkingLotRepository extends JpaRepository<ParkingLotEntity, Lo
     @Query("UPDATE ParkingLotEntity p set p.available = p.available + 1 where p.id = :id")
     @Transactional
     void incrementAvailable(Long id);
+
+    Optional<ParkingLotEntity> findByOwnerId(Long ownerId);
 }

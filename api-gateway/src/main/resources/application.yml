@@ -48,3 +48,6 @@ eureka:
     service-url:
       defaultZone: http://localhost:8761/eureka/
 
+jwt:
+  secret: tSt1aAz+tedlhujmkxtYr+8lWd2msp/QDqJpyiyTSfzEBJZZ/M8dQee/hrhCXrr3lIev/6JnJ3RDQXY/weyhOQ==
+  expired: 64000000000

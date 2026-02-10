@@ -6,7 +6,7 @@ spring:
     name: auth-service
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/parking_lot
+    url: jdbc:mysql://localhost:3306/auth_service
     username: root
     password: 123456
   jpa:
@@ -34,9 +34,3 @@ eureka:
 jwt:
   secret: tSt1aAz+tedlhujmkxtYr+8lWd2msp/QDqJpyiyTSfzEBJZZ/M8dQee/hrhCXrr3lIev/6JnJ3RDQXY/weyhOQ==
   expired: 64000000000
-
-keycloak:
-  url: http://localhost:8080
-  realm: parking-lot
-  client-id: parking-lot-client
-  client-secret: c7ehkntjFNqUTcw76Kj69HlCIsWdcKeA

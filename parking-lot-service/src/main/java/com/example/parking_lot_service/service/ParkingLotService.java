@@ -183,4 +183,8 @@ public class ParkingLotService {
                 .priceBlocks(priceBlockService.findByParkingLotId(parkingLotId))
                 .build();
     }
+
+    public Optional<ParkingLotEntity> getMyParkingLot(Long ownerId) {
+        return repository.findByOwnerId(ownerId);
+    }
 }
