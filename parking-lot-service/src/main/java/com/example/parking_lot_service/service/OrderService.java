@@ -15,6 +15,7 @@ import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -157,5 +158,13 @@ public class OrderService {
     private void updateBooking(BookingEntity entity) {
         entity.setStatus(BookingStatus.COMPLETED);
         bookingService.updateBooking(entity);
+    }
+
+    public BigDecimal totalOrderPriceToday(List<Long> parkingLotIds) {
+        return orderRepository.totalOrderPriceToday(parkingLotIds);
+    }
+
+    public Long totalTrafficInOut(List<Long> parkingLotIds) {
+        return orderRepository.totalTrafficInOut(parkingLotIds);
     }
 }

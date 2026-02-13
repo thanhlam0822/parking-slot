@@ -3,6 +3,7 @@ package com.example.parking_lot_service.rest;
 import com.example.parking_lot_service.dto.request.parking_lot.CreateParkingLotRequestDto;
 import com.example.parking_lot_service.dto.request.parking_lot.GetParkingLotsRequestDto;
 import com.example.parking_lot_service.dto.response.parking_lot.ParkingLotDetailDto;
+import com.example.parking_lot_service.dto.response.parking_lot.ParkingLotDto;
 import com.example.parking_lot_service.dto.response.parking_lot.UnverifiedParkingLotDto;
 import com.example.parking_lot_service.entity.ParkingLotEntity;
 import com.example.parking_lot_service.security.CustomUserDetails;
@@ -54,12 +55,15 @@ public class ParkingLotController {
         return ResponseEntity.ok(parkingLotService.getParkingLotDetail(parkingLotId));
     }
 
-    @GetMapping("/me/parking-lot")
-    public ResponseEntity<ParkingLotEntity> getMyParkingLot(@AuthenticationPrincipal CustomUserDetails currentUser) {
-        Long ownerId = currentUser.getUserId();
-        ParkingLotEntity parkingLot = parkingLotService.getMyParkingLot(ownerId)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy bãi xe của owner: " + ownerId));
+    @GetMapping("/parking-lot-stats")
+    public ResponseEntity<ParkingLotDto.ParkingLotStat> getParkingLotStats(@AuthenticationPrincipal CustomUserDetails currentUser) {
+        return ResponseEntity.ok(parkingLotService.getParkingLotStats(currentUser.getUserId()));
+    }
 
-        return ResponseEntity.ok(parkingLot);
+    @GetMapping("/get-owner-parking-lots")
+    public ResponseEntity<Page<ParkingLotEntity>> getOwnerParkingLots(@AuthenticationPrincipal CustomUserDetails currentUser,
+                                                                      @RequestParam int page,
+                                                                      @RequestParam int size) {
+        return ResponseEntity.ok(parkingLotService.getOwnerParkingLots(currentUser.getUserId(), page, size));
     }
 }

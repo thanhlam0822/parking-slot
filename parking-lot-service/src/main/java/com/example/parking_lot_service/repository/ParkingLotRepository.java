@@ -71,5 +71,7 @@ public interface ParkingLotRepository extends JpaRepository<ParkingLotEntity, Lo
     @Transactional
     void incrementAvailable(Long id);
 
-    Optional<ParkingLotEntity> findByOwnerId(Long ownerId);
+    List<ParkingLotEntity> findByOwnerId(Long ownerId);
+
+    Page<ParkingLotEntity> findByOwnerId(Long ownerId, Pageable pageable);
 }

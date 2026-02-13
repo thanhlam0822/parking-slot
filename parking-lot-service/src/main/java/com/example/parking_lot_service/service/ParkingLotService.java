@@ -6,6 +6,7 @@ import com.example.parking_lot_service.dto.request.parking_lot.CreateParkingLotR
 import com.example.parking_lot_service.dto.request.parking_lot.GetParkingLotsRequestDto;
 import com.example.parking_lot_service.dto.response.auth.AuthDto;
 import com.example.parking_lot_service.dto.response.parking_lot.ParkingLotDetailDto;
+import com.example.parking_lot_service.dto.response.parking_lot.ParkingLotDto;
 import com.example.parking_lot_service.dto.response.parking_lot.UnverifiedParkingLotDto;
 import com.example.parking_lot_service.dto.response.user.UserDto;
 import com.example.parking_lot_service.entity.ParkingLotEntity;
@@ -40,18 +41,24 @@ public class ParkingLotService {
     private AuthClient authClient;
     private UserClient userClient;
     private PriceBlockService priceBlockService;
+    private BookingService bookingService;
+    private OrderService orderService;
 
     @Autowired
     public ParkingLotService(@Lazy ParkingLotRepository repository,
                              @Lazy ParkingLotVerificationService parkingLotVerificationService,
                              @Lazy AuthClient authClient,
                              @Lazy UserClient userClient,
-                             @Lazy PriceBlockService priceBlockService) {
+                             @Lazy PriceBlockService priceBlockService,
+                             @Lazy BookingService bookingService,
+                             @Lazy OrderService orderService) {
         this.repository = repository;
         this.parkingLotVerificationService = parkingLotVerificationService;
         this.authClient = authClient;
         this.userClient = userClient;
         this.priceBlockService = priceBlockService;
+        this.bookingService = bookingService;
+        this.orderService = orderService;
     }
 
     public ParkingLotEntity create(CreateParkingLotRequestDto requestDto, Long userId) {
@@ -184,7 +191,32 @@ public class ParkingLotService {
                 .build();
     }
 
-    public Optional<ParkingLotEntity> getMyParkingLot(Long ownerId) {
-        return repository.findByOwnerId(ownerId);
+    public ParkingLotDto.ParkingLotStat getParkingLotStats(Long ownerId) {
+        List<ParkingLotEntity> parkingLots = repository.findByOwnerId(ownerId);
+        List<Long> parkingLotIds = parkingLots.stream().map(ParkingLotEntity::getId).toList();
+
+        int totalFreeSlots = parkingLots.stream()
+                .mapToInt(ParkingLotEntity::getAvailable)
+                .sum();
+        int totalSlots = parkingLots.stream()
+                .mapToInt(ParkingLotEntity::getCapacity)
+                .sum();
+
+        BigDecimal totalBookingPriceToday = bookingService.totalBookingPriceToday(parkingLotIds);
+        BigDecimal totalOrderPriceToday = orderService.totalOrderPriceToday(parkingLotIds);
+        Long totalTrafficInOut = orderService.totalTrafficInOut(parkingLotIds);
+
+        return ParkingLotDto.ParkingLotStat.builder()
+                .totalParkingLots(parkingLots.size())
+                .totalParkingSlots(totalSlots)
+                .totalFreeSlots(totalFreeSlots)
+                .totalRevenue(totalBookingPriceToday.add(totalOrderPriceToday))
+                .totalTraffic(totalTrafficInOut)
+                .build();
+    }
+
+    public Page<ParkingLotEntity> getOwnerParkingLots(Long ownerId, int page, int size) {
+        Pageable pageable = PageRequest.of(page - 1, size);
+        return repository.findByOwnerId(ownerId, pageable);
     }
 }

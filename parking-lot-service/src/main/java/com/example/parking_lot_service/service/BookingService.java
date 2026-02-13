@@ -26,6 +26,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -154,6 +155,10 @@ public class BookingService {
 
     public Optional<BookingEntity> findByLicensePlate(String licensePlate) {
         return bookingRepository.findByLicensePlate(licensePlate);
+    }
+
+    public BigDecimal totalBookingPriceToday(List<Long> parkingLotIds) {
+        return bookingRepository.totalBookingPriceToday(parkingLotIds);
     }
 }
 

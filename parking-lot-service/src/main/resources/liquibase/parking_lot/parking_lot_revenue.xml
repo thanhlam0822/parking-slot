@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="
+           http://www.liquibase.org/xml/ns/dbchangelog
+           http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.6.xsd">
+
+    <changeSet id="create-parking-lot-revenue-table" author="lamct">
+
+        <createTable tableName="parking_lot_revenue">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+
+            <column name="parking_lot_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="txn_ref" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="amount" type="DECIMAL(19,2)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="type" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="occurred_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <!-- Unique constraint -->
+        <addUniqueConstraint
+                tableName="parking_lot_revenue"
+                columnNames="txn_ref"
+                constraintName="uk_revenue_payment_tx"/>
+
+        <!-- Indexes -->
+        <createIndex indexName="idx_revenue_parking_lot"
+                     tableName="parking_lot_revenue">
+            <column name="parking_lot_id"/>
+        </createIndex>
+
+        <createIndex indexName="idx_revenue_occurred_at"
+                     tableName="parking_lot_revenue">
+            <column name="occurred_at"/>
+        </createIndex>
+
+        <createIndex indexName="idx_revenue_type"
+                     tableName="parking_lot_revenue">
+            <column name="type"/>
+        </createIndex>
+
+    </changeSet>
+
+</databaseChangeLog>
