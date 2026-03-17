@@ -25,7 +25,7 @@ public interface BookingRepository extends JpaRepository<BookingEntity, Long> {
                    DATE_ADD(b.time_start_order, INTERVAL duration MINUTE) AS timeEndOrder,
                    pl.address                                             as address
             FROM booking b
-                     JOIN parking_lot.parking_lot pl ON pl.id = b.parking_lot_id
+                     JOIN parking_lot pl ON pl.id = b.parking_lot_id
             WHERE b.status = :status
             AND b.user_id = :userId
             ORDER BY IF(DATE(b.time_start_order) = CURDATE(), 0, 1),
@@ -38,11 +38,13 @@ public interface BookingRepository extends JpaRepository<BookingEntity, Long> {
             """, nativeQuery = true, countQuery = """
             SELECT count(*)
             FROM booking b
-                     JOIN parking_lot.parking_lot pl ON pl.id = b.parking_lot_id
+                     JOIN parking_lot pl ON pl.id = b.parking_lot_id
             WHERE b.status = :status
             AND b.user_id = :userId
             """)
-    Page<GetBookingByStatusProjection> findActiveBooking(BookingStatus status, Pageable pageable, Long userId);
+    Page<GetBookingByStatusProjection> findActiveBooking(@Param("status") String status,
+                                                         Pageable pageable,
+                                                         @Param("userId") Long userId);
 
     Optional<BookingEntity> findByCode(String code);
 

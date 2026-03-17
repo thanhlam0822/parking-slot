@@ -148,7 +148,7 @@ public class BookingService {
                                                                 BookingStatus bookingStatus,
                                                                 Long userId) {
         Pageable pageable = PageRequest.of(page - 1, size);
-        return bookingRepository.findActiveBooking(bookingStatus, pageable, userId);
+        return bookingRepository.findActiveBooking(bookingStatus.name(), pageable, userId);
     }
 
     public BookingDetail getBookingDetail(String code) {
