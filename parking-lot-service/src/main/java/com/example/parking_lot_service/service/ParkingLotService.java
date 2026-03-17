@@ -9,13 +9,16 @@ import com.example.parking_lot_service.dto.response.parking_lot.ParkingLotDetail
 import com.example.parking_lot_service.dto.response.parking_lot.ParkingLotDto;
 import com.example.parking_lot_service.dto.response.parking_lot.UnverifiedParkingLotDto;
 import com.example.parking_lot_service.dto.response.user.UserDto;
+import com.example.parking_lot_service.entity.BookingEntity;
 import com.example.parking_lot_service.entity.ParkingLotEntity;
 import com.example.parking_lot_service.entity.ParkingLotVerificationEntity;
+import com.example.parking_lot_service.enums.BookingStatus;
 import com.example.parking_lot_service.enums.ParkingLotStatus;
 import com.example.parking_lot_service.enums.VerificationStatus;
 import com.example.parking_lot_service.repository.ParkingLotRepository;
 import jakarta.ws.rs.NotFoundException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
@@ -25,15 +28,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.time.LocalDateTime;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class ParkingLotService {
     private static final String NOT_FOUND_PARKING_LOT = "Parking lot not found";
     private ParkingLotRepository repository;
@@ -218,5 +220,36 @@ public class ParkingLotService {
     public Page<ParkingLotEntity> getOwnerParkingLots(Long ownerId, int page, int size) {
         Pageable pageable = PageRequest.of(page - 1, size);
         return repository.findByOwnerId(ownerId, pageable);
+    }
+
+    @Transactional
+    public void releaseSlots() {
+        LocalDateTime fifteenMinsAgo = LocalDateTime.now().minusMinutes(15);
+        List<BookingEntity> expiredBookings = bookingService
+                .findByStatusAndTimeBefore(BookingStatus.PENDING_PAYMENT, fifteenMinsAgo);
+
+        if (expiredBookings.isEmpty()) {
+            return;
+        }
+
+        expiredBookings.forEach(order -> order.setStatus(BookingStatus.CANCEL));
+        bookingService.saveAll(expiredBookings);
+
+        Map<Long, Long> slotsToReturnPerLot = expiredBookings.stream()
+                .collect(Collectors.groupingBy(
+                        BookingEntity::getParkingLotId,
+                        Collectors.counting()
+                ));
+
+        List<Long> parkingLotIds = new ArrayList<>(slotsToReturnPerLot.keySet());
+        List<ParkingLotEntity> parkingLots = repository.findAllByIdIn(parkingLotIds);
+
+        for (ParkingLotEntity lot : parkingLots) {
+            long slotsToReturn = slotsToReturnPerLot.get(lot.getId());
+            lot.setAvailable(lot.getAvailable() + (int) slotsToReturn);
+            log.info("Đã nhả {} slot cho bãi xe ID: {}", slotsToReturn, lot.getId());
+        }
+
+        repository.saveAll(parkingLots);
     }
 }

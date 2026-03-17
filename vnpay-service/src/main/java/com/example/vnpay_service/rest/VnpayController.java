@@ -1,7 +1,10 @@
 package com.example.vnpay_service.rest;
 
 import com.example.vnpay_service.dto.request.CreateDepositDto;
+import com.example.vnpay_service.dto.request.CreatePaymentRequestDto;
 import com.example.vnpay_service.dto.response.BaseResponse;
+import com.example.vnpay_service.dto.response.CreatePaymentUrlResponseDto;
+import com.example.vnpay_service.dto.response.PaymentUrlResponse;
 import com.example.vnpay_service.entity.BookingPaymentTransactionEntity;
 import com.example.vnpay_service.security.CustomUserDetails;
 import com.example.vnpay_service.service.VnpayService;
@@ -29,15 +32,20 @@ public class VnpayController {
     }
 
 
-    @PostMapping("/start-deposit")
-    public ResponseEntity<BaseResponse<String>> startDeposit(@RequestBody CreateDepositDto dto,
-                                                             @AuthenticationPrincipal CustomUserDetails currentUser,
-                                                             HttpServletRequest httpServletRequest) {
-        try {
-            return ResponseEntity.ok(vnpayService.startDeposit(dto, httpServletRequest, currentUser.getUserId()));
-        } catch (Exception exception) {
-            return ResponseEntity.ok(BaseResponse.error("01", exception.getMessage()));
-        }
+//    @PostMapping("/start-deposit")
+//    public ResponseEntity<BaseResponse<String>> startDeposit(@RequestBody CreateDepositDto dto,
+//                                                             @AuthenticationPrincipal CustomUserDetails currentUser,
+//                                                             HttpServletRequest httpServletRequest) {
+//        try {
+//            return ResponseEntity.ok(vnpayService.startDeposit(dto, httpServletRequest, currentUser.getUserId()));
+//        } catch (Exception exception) {
+//            return ResponseEntity.ok(BaseResponse.error("01", exception.getMessage()));
+//        }
+//    }
+
+    @PostMapping("/create-payment-url")
+    public CreatePaymentUrlResponseDto createUrl(@RequestBody CreatePaymentRequestDto dto) {
+        return vnpayService.createPaymentUrl(dto);
     }
 
     @GetMapping("/payment-result")

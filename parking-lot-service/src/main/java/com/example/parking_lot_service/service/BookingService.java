@@ -2,8 +2,11 @@ package com.example.parking_lot_service.service;
 
 import com.example.parking_lot_service.client.AuthClient;
 import com.example.parking_lot_service.client.UserClient;
+import com.example.parking_lot_service.client.VnpayClient;
 import com.example.parking_lot_service.config.RabbitMQConfig;
+import com.example.parking_lot_service.dto.request.CreatePaymentRequestDto;
 import com.example.parking_lot_service.dto.request.booking.CreateBookingRequest;
+import com.example.parking_lot_service.dto.response.CreatePaymentUrlResponseDto;
 import com.example.parking_lot_service.dto.response.auth.AuthDto;
 import com.example.parking_lot_service.dto.response.booking.BookingDetail;
 import com.example.parking_lot_service.dto.response.booking.GetBookingByStatusProjection;
@@ -12,8 +15,11 @@ import com.example.parking_lot_service.entity.BookingEntity;
 import com.example.parking_lot_service.entity.OrderEntity;
 import com.example.parking_lot_service.entity.ParkingLotEntity;
 import com.example.parking_lot_service.enums.BookingStatus;
+import com.example.parking_lot_service.enums.PaymentType;
 import com.example.parking_lot_service.repository.BookingRepository;
+import com.example.parking_lot_service.utils.HttpUtils;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -42,9 +48,11 @@ public class BookingService {
     private final OrderService orderService;
     private final UserClient userClient;
     private final AuthClient authClient;
+    private final HttpServletRequest servletRequest;
+    private final VnpayClient vnpayFeignClient;
 
     @Transactional
-    public void bookParkingLot(CreateBookingRequest request) {
+    public String bookParkingLot(CreateBookingRequest request,Long userId) {
         LocalDateTime now = LocalDateTime.now();
         Long parkingLotId = request.getParkingLotId();
         ParkingLotEntity parkingLotEntity = parkingLotService.findById(parkingLotId);
@@ -66,13 +74,13 @@ public class BookingService {
         BigDecimal depositMoneyAmount = priceBlockService.calculateFeeWhenDeposit(totalMoneyAmount);
 
         BookingEntity booking = BookingEntity.builder()
-                .userId(request.getUserId())
+                .userId(userId)
                 .parkingLotId(parkingLotId)
                 .timeStartOrder(timeStartOrder)
                 .time(now)
                 .duration(request.getDuration())
                 .price(depositMoneyAmount)
-                .status(BookingStatus.SUCCESS)
+                .status(BookingStatus.PENDING_PAYMENT)
                 .code(UUID.randomUUID().toString())
                 .totalPrice(totalMoneyAmount)
                 .licensePlate(request.getLicensePlate())
@@ -80,7 +88,21 @@ public class BookingService {
 
         bookingRepository.save(booking);
         parkingLotService.decreaseAvailableSlots(parkingLotId);
-        bookingSlot(timeStartOrder, booking.getId());
+
+        String clientIp = HttpUtils.getClientIpAddress(servletRequest);
+        String language = servletRequest.getParameter("language");
+        if (language == null || language.isEmpty()) {
+            language = "vn";
+        }
+        CreatePaymentRequestDto paymentReq = CreatePaymentRequestDto.builder()
+                .amount(depositMoneyAmount.longValue())
+                .paymentType(PaymentType.USER_DEPOSIT_SLOT)
+                .userId(userId)
+                .ipAddress(clientIp)
+                .language(language)
+                .build();
+        CreatePaymentUrlResponseDto paymentRes = vnpayFeignClient.getPaymentUrl(paymentReq);
+        return paymentRes.getUrl();
     }
 
     public boolean hasFreeSlot(Long parkingLotId) {
@@ -88,6 +110,7 @@ public class BookingService {
     }
 
     public void bookingSlot(LocalDateTime timeStartOrder, Long bookingId) {
+        //update booking status o day
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime executeTime = timeStartOrder.plusMinutes(2);
         long delayMillis = Duration.between(
@@ -159,6 +182,14 @@ public class BookingService {
 
     public BigDecimal totalBookingPriceToday(List<Long> parkingLotIds) {
         return bookingRepository.totalBookingPriceToday(parkingLotIds);
+    }
+
+    public List<BookingEntity> findByStatusAndTimeBefore(BookingStatus status, LocalDateTime timeBefore) {
+        return bookingRepository.findByStatusAndTimeBefore(status, timeBefore);
+    }
+
+    public void saveAll(List<BookingEntity> bookingEntities) {
+        bookingRepository.saveAll(bookingEntities);
     }
 }
 

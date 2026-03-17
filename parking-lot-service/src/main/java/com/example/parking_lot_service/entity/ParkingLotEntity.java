@@ -43,4 +43,7 @@ public class ParkingLotEntity {
 
     private Date createdAt;
     private Date updatedAt;
+
+    @Version
+    private Long version;
 }

@@ -12,7 +12,6 @@ public class CreateBookingRequest {
     private Long parkingLotId;
     private LocalDateTime timeStartOrder;
     private Integer duration;
-    private BigDecimal price;
     private Long userId;
     private String licensePlate;
 }

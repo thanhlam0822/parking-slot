@@ -8,13 +8,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Optional;
 
 @Repository
 public interface ParkingLotRepository extends JpaRepository<ParkingLotEntity, Long> {
@@ -74,4 +72,7 @@ public interface ParkingLotRepository extends JpaRepository<ParkingLotEntity, Lo
     List<ParkingLotEntity> findByOwnerId(Long ownerId);
 
     Page<ParkingLotEntity> findByOwnerId(Long ownerId, Pageable pageable);
+
+    List<ParkingLotEntity> findAllByIdIn(List<Long> ids);
+
 }

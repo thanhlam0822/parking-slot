@@ -19,7 +19,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @RequiredArgsConstructor
 @Slf4j
 public class SecurityConfig {
-//    private final JwtRequestFilter jwtRequestFilter;
+    //    private final JwtRequestFilter jwtRequestFilter;
+    private final GatewayTrustFilter gatewayTrustFilter;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -29,7 +30,7 @@ public class SecurityConfig {
                         .requestMatchers("/vnpay/IPN/**").permitAll()
                         .anyRequest().permitAll()
                 )
-                .oauth2ResourceServer(oauth2 -> oauth2.jwt());
+                .addFilterBefore(gatewayTrustFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
 

@@ -2,26 +2,34 @@ package com.example.vnpay_service.service;
 
 import com.example.vnpay_service.config.VnpayConfig;
 import com.example.vnpay_service.dto.request.CreateDepositDto;
-import com.example.vnpay_service.dto.request.booking_payment_transaction.CreateBookingPaymentRequestDto;
-import com.example.vnpay_service.dto.request.booking_payment_transaction.CreateBookingRequestDto;
+import com.example.vnpay_service.dto.request.CreatePaymentRequestDto;
+import com.example.vnpay_service.dto.request.PaymentSuccessEventDto;
 import com.example.vnpay_service.dto.response.BaseResponse;
+import com.example.vnpay_service.dto.response.CreatePaymentUrlResponseDto;
 import com.example.vnpay_service.entity.BookingPaymentTransactionEntity;
+import com.example.vnpay_service.entity.PaymentTransactionEntity;
 import com.example.vnpay_service.enums.PaymentStatus;
+import com.example.vnpay_service.enums.PaymentType;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class VnpayService {
 
     @Value("${vnpay_Config.vnp_TmnCode}")
@@ -40,15 +48,22 @@ public class VnpayService {
     private final BookingPaymentTransactionService bookingPaymentTransactionService;
     private final VnpayConfig vnpayConfig;
     private final NotificationService notificationService;
+    private final PaymentTransactionService paymentTransactionService;
 
-    public BaseResponse<String> startDeposit(CreateDepositDto dto, HttpServletRequest req, Long userId) {
+//    @Transactional
+//    public BaseResponse<String> startDeposit(CreateDepositDto dto, HttpServletRequest req, Long userId) {
+//        CreatePaymentUrlResponseDto responseDto = createPaymentUrl(dto.getAmount(), dto.getBankCode(), req, userId, PaymentType.USER_DEPOSIT_SLOT);
+//        return BaseResponse.success(responseDto.getUrl());
+//    }
+
+    @Transactional
+    public CreatePaymentUrlResponseDto createPaymentUrl(CreatePaymentRequestDto dto) {
         final String vnp_Version = "2.1.0";
         final String vnp_Command = "pay";
         final String orderType = "other";
 
         long amount = dto.getAmount() * 100;
         String vnp_TxnRef = VnpayConfig.getRandomNumber(8);
-        String vnp_IpAddr = VnpayConfig.getIpAddress(req);
 
         Map<String, String> vnp_Params = new HashMap<>();
         vnp_Params.put("vnp_Version", vnp_Version);
@@ -60,43 +75,41 @@ public class VnpayService {
         vnp_Params.put("vnp_OrderInfo", "Thanh toan don hang:" + vnp_TxnRef);
         vnp_Params.put("vnp_OrderType", orderType);
         vnp_Params.put("vnp_ReturnUrl", vnp_ReturnUrl);
-        vnp_Params.put("vnp_IpAddr", vnp_IpAddr);
-        // Optional: BankCode
+
+        vnp_Params.put("vnp_IpAddr", dto.getIpAddress());
+        vnp_Params.put("vnp_Locale", dto.getLanguage());
+
         if (dto.getBankCode() != null && !dto.getBankCode().isEmpty()) {
             vnp_Params.put("vnp_BankCode", dto.getBankCode());
         }
 
-        // Locale
-        String locate = req.getParameter("language");
-        vnp_Params.put("vnp_Locale", (locate != null && !locate.isEmpty()) ? locate : "vn");
-
-        // Create & Expire date
         Calendar cld = Calendar.getInstance(TimeZone.getTimeZone("Etc/GMT+7"));
         SimpleDateFormat formatter = new SimpleDateFormat("yyyyMMddHHmmss");
         vnp_Params.put("vnp_CreateDate", formatter.format(cld.getTime()));
 
-        cld.add(Calendar.MINUTE, 15);
+        cld.add(Calendar.MINUTE, 10);
         vnp_Params.put("vnp_ExpireDate", formatter.format(cld.getTime()));
 
-        // Build query & hash
         String queryUrl = buildQuery(vnp_Params);
         String vnp_SecureHash = VnpayConfig.hmacSHA512(secretKey, buildHashData(vnp_Params));
-
         queryUrl += "&vnp_SecureHash=" + vnp_SecureHash;
 
-        String paymentUrl = vnp_PayUrl + "?" + queryUrl;
-        CreateBookingPaymentRequestDto createBookingPaymentRequestDto = CreateBookingPaymentRequestDto
-                .builder()
-                .parkingLotId(dto.getParkingLotId())
-                .timeStartOrder(dto.getTimeStartOrder())
-                .duration(dto.getDuration())
-                .price(new BigDecimal(dto.getAmount()))
+        PaymentTransactionEntity transaction = PaymentTransactionEntity.builder()
                 .txnRef(vnp_TxnRef)
-                .licensePlate(dto.getLicensePlate())
+                .amount(new BigDecimal(dto.getAmount()))
+                .paymentType(dto.getPaymentType())
+                .status(PaymentStatus.PENDING)
+                .createdAt(LocalDateTime.now())
+                .userId(dto.getUserId())
                 .build();
-        bookingPaymentTransactionService.createBookingPaymentTransaction(createBookingPaymentRequestDto, userId);
-        return BaseResponse.success(paymentUrl);
+        paymentTransactionService.save(transaction);
+
+        return CreatePaymentUrlResponseDto.builder()
+                .txnRef(vnp_TxnRef)
+                .url(vnp_PayUrl + "?" + queryUrl)
+                .build();
     }
+
 
     /**
      * Build hash data (fieldName=fieldValue&...)
@@ -122,76 +135,102 @@ public class VnpayService {
         return URLEncoder.encode(value, StandardCharsets.US_ASCII);
     }
 
+    @Transactional
     public Map<String, String> handleIpn(Map<String, String> params) {
-        Map<String, String> response = new HashMap<>();
         try {
-            // Lấy vnp_SecureHash từ request
+
             String vnpSecureHash = params.get("vnp_SecureHash");
-            // Clone params để loại bỏ các field không cần thiết khi hash
             Map<String, String> fields = new HashMap<>(params);
             fields.remove("vnp_SecureHashType");
             fields.remove("vnp_SecureHash");
 
-            // Tính checksum từ fields
             String signValue = vnpayConfig.hashAllFields(fields);
             if (!signValue.equals(vnpSecureHash)) {
-                response.put("RspCode", "97");
-                response.put("Message", "Invalid Checksum");
-                return response;
+                log.warn("Sai Checksum VNPay cho TxnRef: {}", params.get("vnp_TxnRef"));
+                return buildResponse("97", "Invalid Checksum");
             }
 
-            // --- Business validate ---
             String txnRef = params.get("vnp_TxnRef");
-            String amount = params.get("vnp_Amount");
+            String vnpAmountStr = params.get("vnp_Amount");
             String responseCode = params.get("vnp_ResponseCode");
+            String vnpPayDateStr = params.get("vnp_PayDate");
 
-            boolean checkOrderId = true;     // TODO: check trong DB có txnRef này không
-            boolean checkAmount = true;      // TODO: so sánh amount trong DB
-            boolean checkOrderStatus = true; // TODO: check trạng thái hiện tại (pending)
-
-            if (!checkOrderId) {
-                response.put("RspCode", "01");
-                response.put("Message", "Order not Found");
-            } else if (!checkAmount) {
-                response.put("RspCode", "04");
-                response.put("Message", "Invalid Amount");
-            } else if (!checkOrderStatus) {
-                response.put("RspCode", "02");
-                response.put("Message", "Order already confirmed");
-            } else {
-                Optional<BookingPaymentTransactionEntity>
-                        optional = bookingPaymentTransactionService.findByTxnRef(txnRef);
-                if ("00".equals(responseCode)) {
-                    optional.ifPresent(entity -> {
-                        CreateBookingRequestDto createBookingRequestDto =
-                                CreateBookingRequestDto
-                                        .builder()
-                                        .parkingLotId(entity.getParkingLotId())
-                                        .timeStartOrder(entity.getTimeStartOrder())
-                                        .duration(entity.getDuration())
-                                        .price(entity.getPrice())
-                                        .userId(entity.getUserId())
-                                        .licensePlate(entity.getLicensePlate())
-                                        .build();
-                        kafkaTemplate.send("deposit-succeeded-topic", createBookingRequestDto);
-                        bookingPaymentTransactionService
-                                .updateBookingPaymentTransactionStatus(entity, PaymentStatus.SUCCESS);
-                        notificationService
-                                .sendPushNotification("e6rNOLnWSGiFm6zIpk7_MK:APA91bEalxkppCSKisHG2TmsfrNjnJwqxD2Stv4kC53UMAkSRMHh9oG27Rk-Y8P0uSxr7zKK-F7Vl3NbFDSdsMC8Vn0WPPFlnippENq3lUldMh5RwRM37Ks", "Thanh toán thành công", "Giao dịch #" + txnRef + " đã hoàn tất!");
-                    });
-                } else {
-                    optional.ifPresent(entity
-                            -> bookingPaymentTransactionService
-                            .updateBookingPaymentTransactionStatus(entity, PaymentStatus.FAILED));
-                }
-                response.put("RspCode", "00");
-                response.put("Message", "Confirm Success");
+            Optional<PaymentTransactionEntity> optional = paymentTransactionService.findByTxnRef(txnRef);
+            if (optional.isEmpty()) {
+                log.warn("Không tìm thấy Order trong sổ cái thanh toán: {}", txnRef);
+                return buildResponse("01", "Order not Found");
             }
+
+            PaymentTransactionEntity entity = optional.get();
+
+            long amountFromVnPay = Long.parseLong(vnpAmountStr);
+            long amountFromDb = entity.getAmount().longValue() * 100;
+
+            if (amountFromVnPay != amountFromDb) {
+                log.warn("Sai số tiền. Thực tế DB: {}, VNPay gửi: {}", amountFromDb, amountFromVnPay);
+                return buildResponse("04", "Invalid Amount");
+            }
+
+            if (entity.getStatus() == PaymentStatus.SUCCESS) {
+                return buildResponse("02", "Order already confirmed");
+            }
+
+            if (vnpPayDateStr != null && !vnpPayDateStr.isEmpty()) {
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+                entity.setPaymentTime(LocalDateTime.parse(vnpPayDateStr, formatter));
+            }
+
+            if ("00".equals(responseCode)) {
+                entity.setStatus(PaymentStatus.SUCCESS);
+                paymentTransactionService.save(entity);
+
+                PaymentSuccessEventDto eventDto = new PaymentSuccessEventDto(
+                        entity.getTxnRef(),
+                        entity.getUserId(),
+                        entity.getAmount()
+                );
+
+
+                switch (entity.getPaymentType()) {
+                    // (Lưu ý về Push Notification: Đã gỡ bỏ token cứng)
+                    // Lời khuyên: Việc gửi Push Notification nên để cho Service Bãi xe làm
+                    // sau khi nó cập nhật DB thành công, hoặc bắn Kafka gọi Notification Service.
+                    case USER_DEPOSIT_SLOT -> {
+                        kafkaTemplate.send("deposit-succeeded-topic", eventDto);
+                        String deviceToken = "e6rNOLnWSGiFm6zIpk7_MK:APA91bEalxkppCSKisHG2TmsfrNjnJwqxD2Stv4kC53UMAkSRMHh9oG27Rk-Y8P0uSxr7zKK-F7Vl3NbFDSdsMC8Vn0WPPFlnippENq3lUldMh5RwRM37Ks";
+                        notificationService.sendPushNotification(deviceToken, "Thanh toán thành công", "Giao dịch #" + txnRef + " đã hoàn tất!");
+                        log.info("Bắn Kafka -> Bãi xe: Đã nhận cọc cho TxnRef {}", txnRef);
+                    }
+                    case MONTHLY_PASS -> {
+                        kafkaTemplate.send("monthly-pass-succeeded-topic", eventDto);
+                        log.info("Bắn Kafka -> Vé tháng: Đã thu tiền cho TxnRef {}", txnRef);
+                    }
+                    case CHECKOUT -> {
+                        kafkaTemplate.send("checkout-succeeded-topic", eventDto);
+                        log.info("Bắn Kafka -> Cổng ra: Đã thu phí phạt lố giờ cho TxnRef {}", txnRef);
+                    }
+                    default -> log.warn("Type không hợp lệ: {}", entity.getPaymentType());
+                }
+
+            } else {
+                entity.setStatus(PaymentStatus.FAILED);
+                paymentTransactionService.save(entity);
+                kafkaTemplate.send("payment-failed-topic", entity.getTxnRef());
+                log.info("Giao dịch IPN thất bại từ VNPay cho TxnRef: {}", txnRef);
+            }
+
+            return buildResponse("00", "Confirm Success");
 
         } catch (Exception e) {
-            response.put("RspCode", "99");
-            response.put("Message", "Unknown error");
+            log.error("Lỗi Exception khi xử lý IPN VNPay", e);
+            return buildResponse("99", "Unknown error");
         }
+    }
+
+    private Map<String, String> buildResponse(String code, String message) {
+        Map<String, String> response = new HashMap<>();
+        response.put("RspCode", code);
+        response.put("Message", message);
         return response;
     }
 

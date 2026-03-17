@@ -1,5 +1,6 @@
 package com.example.parking_lot_service.rest;
 
+import com.example.parking_lot_service.dto.request.booking.CreateBookingRequest;
 import com.example.parking_lot_service.dto.response.booking.BookingDetail;
 import com.example.parking_lot_service.dto.response.booking.GetBookingByStatusProjection;
 import com.example.parking_lot_service.enums.BookingStatus;
@@ -9,10 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RequiredArgsConstructor
 @RestController
@@ -35,5 +33,11 @@ public class BookingController {
     @GetMapping("/get-booking-detail")
     public ResponseEntity<BookingDetail> getBookingDetail(@RequestParam String code) {
         return ResponseEntity.ok(bookingService.getBookingDetail(code));
+    }
+
+    @PostMapping("/book-parking-lot")
+    public String bookParkingLot(@RequestBody CreateBookingRequest request,
+                                 @AuthenticationPrincipal CustomUserDetails currentUser) {
+        return bookingService.bookParkingLot(request, currentUser.getUserId());
     }
 }

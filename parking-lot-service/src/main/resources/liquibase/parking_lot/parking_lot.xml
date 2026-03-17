@@ -38,4 +38,13 @@
                       newColumnName="price_default"
                       columnDataType="DECIMAL(10, 2)"/>
     </changeSet>
+
+    <changeSet id="add-version-column-to-parking-lot" author="lamct">
+        <addColumn tableName="parking_lot">
+            <column name="version" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
 </databaseChangeLog>

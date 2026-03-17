@@ -3,4 +3,5 @@
                    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
                         https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd">
     <include file="/liquibase/booking-payment-transaction/booking-payment-transaction.xml"/>
+    <include file="/liquibase/payment-transaction/payment_transaction.xml"/>
 </databaseChangeLog>

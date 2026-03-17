@@ -1,5 +1,6 @@
 package com.example.parking_lot_service.service;
 
+import com.example.parking_lot_service.dto.request.parking_lot_revenue.ParkingLotRevenueRequestDto;
 import com.example.parking_lot_service.dto.response.order.OrderResponse;
 import com.example.parking_lot_service.entity.BookingEntity;
 import com.example.parking_lot_service.entity.OrderEntity;
@@ -25,17 +26,20 @@ public class OrderService {
     private final PriceBlockService priceBlockService;
     private final ParkingLotService parkingLotService;
     private final NotificationService notificationService;
+    private final ParkingLotRevenueService parkingLotRevenueService;
 
     public OrderService(@Lazy OrderRepository orderRepository,
                         @Lazy BookingService bookingService,
                         @Lazy PriceBlockService priceBlockService,
                         @Lazy ParkingLotService parkingLotService,
-                        @Lazy NotificationService notificationService) {
+                        @Lazy NotificationService notificationService,
+                        @Lazy ParkingLotRevenueService parkingLotRevenueService) {
         this.orderRepository = orderRepository;
         this.bookingService = bookingService;
         this.priceBlockService = priceBlockService;
         this.parkingLotService = parkingLotService;
         this.notificationService = notificationService;
+        this.parkingLotRevenueService = parkingLotRevenueService;
     }
 
     public Optional<OrderEntity> findByBookingId(Long bookingId) {

@@ -1,6 +1,8 @@
 package com.example.parking_lot_service.service;
 
+import com.example.parking_lot_service.dto.request.parking_lot_revenue.ParkingLotRevenueRequestDto;
 import com.example.parking_lot_service.dto.response.parking_lot_revenue.ParkingLotRevenueResponseDto;
+import com.example.parking_lot_service.entity.ParkingLotRevenueEntity;
 import com.example.parking_lot_service.repository.ParkingLotRevenueRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -45,5 +47,18 @@ public class ParkingLotRevenueService {
             ));
         }
         return dailyList;
+    }
+
+    public void saveRevenue(ParkingLotRevenueRequestDto.SaveRevenueRequestDto requestDto) {
+        ParkingLotRevenueEntity revenueEntity = ParkingLotRevenueEntity
+                .builder()
+                .parkingLotId(requestDto.parkingLotId())
+                .txnRef(requestDto.txnRef())
+                .revenueType(requestDto.revenueType())
+                .amount(requestDto.amount())
+                .occurredAt(requestDto.occurredAt())
+                .createdAt(LocalDateTime.now())
+                .build();
+        repository.save(revenueEntity);
     }
 }

@@ -1,5 +1,6 @@
 package com.example.parking_lot_service.service;
 
+import com.example.parking_lot_service.dto.request.PaymentSuccessEventDto;
 import com.example.parking_lot_service.dto.request.booking.CreateBookingRequest;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -14,9 +15,10 @@ public class BookingEventHandler {
     private final BookingService bookingService;
 
     @KafkaListener(topics = "deposit-succeeded-topic", groupId = "booking-service")
-    public void handleDepositSucceeded(ConsumerRecord<String, CreateBookingRequest> request) {
-        CreateBookingRequest createBookingRequest =
-                objectMapper.convertValue(request.value(), CreateBookingRequest.class);
-        bookingService.bookParkingLot(createBookingRequest);
+    public void handleDepositSucceeded(ConsumerRecord<String, PaymentSuccessEventDto> request) {
+        PaymentSuccessEventDto eventDto =
+                objectMapper.convertValue(request.value(), PaymentSuccessEventDto.class);
+        System.err.println(eventDto);
+//        bookingService.bookingSlot(eventDto);
     }
 }

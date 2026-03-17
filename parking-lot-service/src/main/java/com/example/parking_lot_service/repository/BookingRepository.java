@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -61,4 +62,6 @@ public interface BookingRepository extends JpaRepository<BookingEntity, Long> {
             AND DATE(b.time) = CURRENT_DATE()
             """, nativeQuery = true)
     BigDecimal totalBookingPriceToday(@Param("parkingLotIds") List<Long> parkingLotIds);
+
+    List<BookingEntity> findByStatusAndTimeBefore(BookingStatus status, LocalDateTime timeBefore);
 }
