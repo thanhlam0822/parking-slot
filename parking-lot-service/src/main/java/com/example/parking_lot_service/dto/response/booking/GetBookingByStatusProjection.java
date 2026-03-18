@@ -15,6 +15,9 @@ public interface GetBookingByStatusProjection {
     String getCode();
 
     @SuppressWarnings("unused")
+    String getTxnRef();
+
+    @SuppressWarnings("unused")
     BookingStatus getStatus();
 
     @SuppressWarnings("unused")

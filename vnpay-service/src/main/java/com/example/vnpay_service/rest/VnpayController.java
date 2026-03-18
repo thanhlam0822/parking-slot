@@ -1,18 +1,13 @@
 package com.example.vnpay_service.rest;
 
-import com.example.vnpay_service.dto.request.CreateDepositDto;
 import com.example.vnpay_service.dto.request.CreatePaymentRequestDto;
-import com.example.vnpay_service.dto.response.BaseResponse;
 import com.example.vnpay_service.dto.response.CreatePaymentUrlResponseDto;
-import com.example.vnpay_service.dto.response.PaymentUrlResponse;
 import com.example.vnpay_service.entity.BookingPaymentTransactionEntity;
-import com.example.vnpay_service.security.CustomUserDetails;
+import com.example.vnpay_service.entity.PaymentTransactionEntity;
 import com.example.vnpay_service.service.VnpayService;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
@@ -31,45 +26,37 @@ public class VnpayController {
         return ResponseEntity.ok(response);
     }
 
-
-//    @PostMapping("/start-deposit")
-//    public ResponseEntity<BaseResponse<String>> startDeposit(@RequestBody CreateDepositDto dto,
-//                                                             @AuthenticationPrincipal CustomUserDetails currentUser,
-//                                                             HttpServletRequest httpServletRequest) {
-//        try {
-//            return ResponseEntity.ok(vnpayService.startDeposit(dto, httpServletRequest, currentUser.getUserId()));
-//        } catch (Exception exception) {
-//            return ResponseEntity.ok(BaseResponse.error("01", exception.getMessage()));
-//        }
-//    }
-
     @PostMapping("/create-payment-url")
     public CreatePaymentUrlResponseDto createUrl(@RequestBody CreatePaymentRequestDto dto) {
         return vnpayService.createPaymentUrl(dto);
     }
 
     @GetMapping("/payment-result")
-    public String handlePaymentResult(
+    public void handlePaymentResult(
             @RequestParam Map<String, String> params,
             HttpServletResponse response
     ) throws IOException {
+
         String txnRef = params.get("vnp_TxnRef");
 
-        String deeplink = "parkinglot://payment-result"
-                + "?txnRef=" + txnRef;
+        String intentUrl = "intent://payment-result?txnRef=" + txnRef
+                + "#Intent;scheme=parkinglot;package=com.example.parkinglot;end;";
 
-        String html = "<html><body>"
-                + "<script>window.location.href='" + deeplink + "';</script>"
-                + "<p>Redirecting to app...</p>"
+        String html = "<html>"
+                + "<head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"></head>"
+                + "<body style='display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; font-family:sans-serif; text-align:center; background-color:#f8f9fa;'>"
+                + "<h2 style='color:#28a745;'>Thanh toán hoàn tất!</h2>"
+                + "<p style='color:#6c757d;'>Đang đưa bạn trở lại ứng dụng...</p>"
+                + "<a href='" + intentUrl + "' style='margin-top:20px; padding:12px 24px; background:#007bff; color:white; text-decoration:none; border-radius:8px; font-weight:bold;'>Bấm vào đây nếu ứng dụng không tự mở</a>"
+                + "<script>setTimeout(function() { window.location.href = '" + intentUrl + "'; }, 1000);</script>"
                 + "</body></html>";
 
-        response.setContentType("text/html");
+        response.setContentType("text/html;charset=UTF-8");
         response.getWriter().write(html);
-        return null;
     }
 
     @GetMapping("/get-payment-result")
-    public ResponseEntity<BookingPaymentTransactionEntity> getPaymentResult(@RequestParam String txnRef) {
+    public ResponseEntity<PaymentTransactionEntity> getPaymentResult(@RequestParam String txnRef) {
         return ResponseEntity.ok(vnpayService.getPaymentResult(txnRef));
     }
 

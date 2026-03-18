@@ -41,7 +41,7 @@ vnpay_Config:
   vnp_TmnCode: GY3CYYIQ
   vnp_HashSecret: O0USVY5Q1A3TI5LNTTRU2MAELD6QN70W
   vnp_PayUrl: https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
-  vnp_ReturnUrl: https://d78d601e450d.ngrok-free.app/vnpay-service/vnpay/payment-result
+  vnp_ReturnUrl: https://3ca8-27-79-211-56.ngrok-free.app/vnpay-service/vnpay/payment-result
   vnp_ApiUrl: https://sandbox.vnpayment.vn/merchant_webapi/api/transaction
   ipn-Url: https://70bfbb8c1410.ngrok-free.app/vnpay-service/vnpay/IPN
 

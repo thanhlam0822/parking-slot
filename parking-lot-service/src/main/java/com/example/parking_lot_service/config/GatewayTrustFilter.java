@@ -24,37 +24,45 @@ public class GatewayTrustFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
 
-        String userIdStr = request.getHeader("X-User-Id");
-        String role = request.getHeader("X-User-Role");
-        String email = request.getHeader("X-User-Email");
-
-        if (userIdStr != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            try {
-                Long userId = Long.parseLong(userIdStr);
-
-                CustomUserDetails userDetails = CustomUserDetails.builder()
-                        .userId(userId)
-                        .role(role)
-                        .email(email)
-                        .build();
-
-                UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                        userDetails,
-                        null,
-                        userDetails.getAuthorities()
-                );
-
-                authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-
-                SecurityContextHolder.getContext().setAuthentication(authentication);
-
-                log.debug("Authenticated user from Gateway: ID={}, Role={}", userId, role);
-
-            } catch (NumberFormatException e) {
-                log.error("Invalid User ID format in Header: {}", userIdStr);
+        try {
+            String authHeader = request.getHeader("Authorization");
+            if (authHeader != null && !authHeader.isEmpty()) {
+                TokenContextHolder.setToken(authHeader);
             }
-        }
 
-        filterChain.doFilter(request, response);
+            String userIdStr = request.getHeader("X-User-Id");
+            String role = request.getHeader("X-User-Role");
+            String email = request.getHeader("X-User-Email");
+
+            if (userIdStr != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+                try {
+                    Long userId = Long.parseLong(userIdStr);
+
+                    CustomUserDetails userDetails = CustomUserDetails.builder()
+                            .userId(userId)
+                            .role(role)
+                            .email(email)
+                            .build();
+
+                    UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                            userDetails,
+                            null,
+                            userDetails.getAuthorities()
+                    );
+
+                    authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+
+                    log.debug("Authenticated user from Gateway: ID={}, Role={}", userId, role);
+
+                } catch (NumberFormatException e) {
+                    log.error("Invalid User ID format in Header: {}", userIdStr);
+                }
+            }
+            filterChain.doFilter(request, response);
+        } finally {
+            TokenContextHolder.clear();
+        }
     }
 }

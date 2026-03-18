@@ -27,8 +27,8 @@ public class SecurityConfig {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/vnpay/IPN/**").permitAll()
-                        .anyRequest().permitAll()
+                        .requestMatchers("/vnpay/IPN/**","/vnpay/payment-result").permitAll()
+                        .anyRequest().authenticated()
                 )
                 .addFilterBefore(gatewayTrustFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();

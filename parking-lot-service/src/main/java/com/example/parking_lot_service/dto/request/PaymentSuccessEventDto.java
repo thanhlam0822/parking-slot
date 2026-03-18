@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Data
 @AllArgsConstructor
@@ -13,5 +14,6 @@ public class PaymentSuccessEventDto {
     private String txnRef;
     private Long userId;
     private BigDecimal amount;
+    private LocalDateTime paymentTime;
 }
 

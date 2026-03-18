@@ -30,7 +30,7 @@ public class ParkingLotRevenueEntity {
     private String txnRef;
 
     @Enumerated(EnumType.STRING)
-    private RevenueType revenueType;
+    private RevenueType type;
 
     @Column
     private BigDecimal amount;

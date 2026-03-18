@@ -54,7 +54,7 @@ public class ParkingLotRevenueService {
                 .builder()
                 .parkingLotId(requestDto.parkingLotId())
                 .txnRef(requestDto.txnRef())
-                .revenueType(requestDto.revenueType())
+                .type(requestDto.revenueType())
                 .amount(requestDto.amount())
                 .occurredAt(requestDto.occurredAt())
                 .createdAt(LocalDateTime.now())

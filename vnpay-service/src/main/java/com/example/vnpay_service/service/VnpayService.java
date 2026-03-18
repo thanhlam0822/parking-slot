@@ -187,7 +187,8 @@ public class VnpayService {
                 PaymentSuccessEventDto eventDto = new PaymentSuccessEventDto(
                         entity.getTxnRef(),
                         entity.getUserId(),
-                        entity.getAmount()
+                        entity.getAmount(),
+                        entity.getPaymentTime()
                 );
 
 
@@ -234,8 +235,8 @@ public class VnpayService {
         return response;
     }
 
-    public BookingPaymentTransactionEntity getPaymentResult(String txnRef) {
-        return bookingPaymentTransactionService.findByTxnRef(txnRef).orElse(null);
+    public PaymentTransactionEntity getPaymentResult(String txnRef) {
+        return paymentTransactionService.findByTxnRef(txnRef).orElse(null);
     }
 
     public void testSendNotification() {

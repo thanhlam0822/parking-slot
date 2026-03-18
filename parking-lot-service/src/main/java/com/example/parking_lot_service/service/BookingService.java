@@ -52,7 +52,7 @@ public class BookingService {
     private final VnpayClient vnpayFeignClient;
 
     @Transactional
-    public String bookParkingLot(CreateBookingRequest request,Long userId) {
+    public String bookParkingLot(CreateBookingRequest request, Long userId) {
         LocalDateTime now = LocalDateTime.now();
         Long parkingLotId = request.getParkingLotId();
         ParkingLotEntity parkingLotEntity = parkingLotService.findById(parkingLotId);
@@ -86,14 +86,16 @@ public class BookingService {
                 .licensePlate(request.getLicensePlate())
                 .build();
 
-        bookingRepository.save(booking);
+
         parkingLotService.decreaseAvailableSlots(parkingLotId);
 
         String clientIp = HttpUtils.getClientIpAddress(servletRequest);
         String language = servletRequest.getParameter("language");
+
         if (language == null || language.isEmpty()) {
             language = "vn";
         }
+
         CreatePaymentRequestDto paymentReq = CreatePaymentRequestDto.builder()
                 .amount(depositMoneyAmount.longValue())
                 .paymentType(PaymentType.USER_DEPOSIT_SLOT)
@@ -102,6 +104,10 @@ public class BookingService {
                 .language(language)
                 .build();
         CreatePaymentUrlResponseDto paymentRes = vnpayFeignClient.getPaymentUrl(paymentReq);
+
+        booking.setTxnRef(paymentRes.getTxnRef());
+        bookingRepository.save(booking);
+
         return paymentRes.getUrl();
     }
 
@@ -110,7 +116,6 @@ public class BookingService {
     }
 
     public void bookingSlot(LocalDateTime timeStartOrder, Long bookingId) {
-        //update booking status o day
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime executeTime = timeStartOrder.plusMinutes(2);
         long delayMillis = Duration.between(
@@ -190,6 +195,10 @@ public class BookingService {
 
     public void saveAll(List<BookingEntity> bookingEntities) {
         bookingRepository.saveAll(bookingEntities);
+    }
+
+    public Optional<BookingEntity> findByTxnRef(String txtRef) {
+        return bookingRepository.findByTxnRef(txtRef);
     }
 }
 

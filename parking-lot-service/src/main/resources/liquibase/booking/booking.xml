@@ -44,4 +44,10 @@
             <column name="license_plate" type="varchar(255)"/>
         </addColumn>
     </changeSet>
+
+    <changeSet id="add-column-txn-ref-booking" author="lamct">
+        <addColumn tableName="booking">
+            <column name="txn_ref" type="varchar(255)"/>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>

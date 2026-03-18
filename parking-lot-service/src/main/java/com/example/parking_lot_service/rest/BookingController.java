@@ -22,7 +22,7 @@ public class BookingController {
     public ResponseEntity<Page<GetBookingByStatusProjection>> findActiveBooking(@RequestParam int page,
                                                                                 @RequestParam int size,
                                                                                 @RequestParam BookingStatus bookingStatus,
-                                                                                  @AuthenticationPrincipal CustomUserDetails currentUser) {
+                                                                                @AuthenticationPrincipal CustomUserDetails currentUser) {
         return ResponseEntity.ok(bookingService.findActiveBooking(
                 page,
                 size,

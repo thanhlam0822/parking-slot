@@ -7,6 +7,7 @@ import com.example.parking_lot_service.entity.OrderEntity;
 import com.example.parking_lot_service.entity.ParkingLotEntity;
 import com.example.parking_lot_service.enums.BookingStatus;
 import com.example.parking_lot_service.enums.OrderStatus;
+import com.example.parking_lot_service.enums.RevenueType;
 import com.example.parking_lot_service.repository.OrderRepository;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -70,9 +71,19 @@ public class OrderService {
         BookingEntity booking = bookingService.findByLicensePlate(licensePlate)
                 .orElseThrow(() -> new IllegalArgumentException("No booking found for license plate today: " + licensePlate));
 
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime startTime = booking.getTimeStartOrder();
+
         boolean alreadyCheckedIn = findByBookingId(booking.getId()).isPresent();
         if (alreadyCheckedIn) {
             throw new IllegalStateException("Vehicle already checked in for booking ID: " + booking.getId());
+        }
+
+        LocalDateTime allowedCheckInTime = startTime.minusMinutes(15);
+        if (now.isBefore(allowedCheckInTime)) {
+            throw new IllegalStateException(
+                    "Too early! You can enter 15 mins before your booking. Start time: " + startTime
+            );
         }
 
         saveOrder(
@@ -101,6 +112,18 @@ public class OrderService {
         updateOrderAfterCheckout(order, now, finalFee);
         parkingLotService.incrementAvailable(order.getParkingLotId());
         updateBooking(booking);
+
+        ParkingLotRevenueRequestDto.SaveRevenueRequestDto saveRevenueRequestDto = ParkingLotRevenueRequestDto
+                .SaveRevenueRequestDto
+                .builder()
+                .parkingLotId(parkingLot.getId())
+                .revenueType(RevenueType.CHECKOUT)
+                .amount(finalFee)
+                .txnRef("CASH-" + System.currentTimeMillis() / 1000)
+                .occurredAt(LocalDateTime.now())
+                .build();
+        parkingLotRevenueService.saveRevenue(saveRevenueRequestDto);
+
         sendCheckoutSuccessNotification(licensePlate, finalFee, now);
         return new OrderResponse.UserCheckOutResponse(licensePlate, finalFee, now);
     }

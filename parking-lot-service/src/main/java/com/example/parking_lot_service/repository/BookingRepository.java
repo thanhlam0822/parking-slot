@@ -23,7 +23,8 @@ public interface BookingRepository extends JpaRepository<BookingEntity, Long> {
                    b.code                                                   as code,
                    b.status                                               as status,
                    DATE_ADD(b.time_start_order, INTERVAL duration MINUTE) AS timeEndOrder,
-                   pl.address                                             as address
+                   pl.address                                             as address,
+                   b.txn_ref                                               as txnRef
             FROM booking b
                      JOIN parking_lot pl ON pl.id = b.parking_lot_id
             WHERE b.status = :status
@@ -66,4 +67,6 @@ public interface BookingRepository extends JpaRepository<BookingEntity, Long> {
     BigDecimal totalBookingPriceToday(@Param("parkingLotIds") List<Long> parkingLotIds);
 
     List<BookingEntity> findByStatusAndTimeBefore(BookingStatus status, LocalDateTime timeBefore);
+
+    Optional<BookingEntity> findByTxnRef(String txnRef);
 }
