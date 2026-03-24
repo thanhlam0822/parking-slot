@@ -43,9 +43,6 @@ public class ParkingSlotController {
 
     @PostMapping("/update-slot-status")
     public void updateSlotStatus(@RequestBody UpdateSlotStatusRequestDto requestDto) {
-        String macAddress = requestDto.getMacAddress();
-        ParkingSlotStatus status = requestDto.getStatus();
-        log.info("Receive from sensor with address {} and status {}", macAddress, status);
         service.updateStatusByMac(requestDto.getMacAddress(), requestDto.getStatus());
     }
 }
