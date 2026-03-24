@@ -6,11 +6,11 @@ import com.example.parking_lot_service.entity.ParkingLotPathEntity;
 import com.example.parking_lot_service.entity.ParkingSlotEntity;
 import com.example.parking_lot_service.enums.ParkingSlotStatus;
 import com.example.parking_lot_service.repository.ParkingSlotRepository;
-import jakarta.ws.rs.NotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -27,14 +27,17 @@ public class ParkingSlotService {
     private ParkingSlotRepository repository;
     private ParkingLotService parkingLotService;
     private ParkingLotPathService parkingLotPathService;
+    private SimpMessagingTemplate messagingTemplate;
 
     @Autowired
     public ParkingSlotService(@Lazy ParkingSlotRepository repository,
                               @Lazy ParkingLotService parkingLotService,
-                              @Lazy ParkingLotPathService parkingLotPathService) {
+                              @Lazy ParkingLotPathService parkingLotPathService,
+                              @Lazy SimpMessagingTemplate messagingTemplate) {
         this.repository = repository;
         this.parkingLotService = parkingLotService;
         this.parkingLotPathService = parkingLotPathService;
+        this.messagingTemplate = messagingTemplate;
     }
 
     public void saveParkingSlots(SaveSlotRequestDto dto) {
@@ -74,9 +77,13 @@ public class ParkingSlotService {
 
     public void updateStatusByMac(String mac, ParkingSlotStatus status) {
         ParkingSlotEntity slot = repository.findByMacAddress(mac)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy Sensor với MAC: " + mac));
+                .orElseThrow(() -> new RuntimeException(NOT_FOUND_SLOT));
         slot.setStatus(status);
         repository.save(slot);
+
+        log.info("Receive from sensor with address {} and status {}", mac, status);
+        messagingTemplate.convertAndSend("/topic/parking-update", "REFRESH_DATA");
+        log.info("Đã bắn tín hiệu WebSocket cho Slot: {}", slot.getSlotCode());
     }
 
     public void addParkingSlot(Long parkingSlotId, int newSlots) {

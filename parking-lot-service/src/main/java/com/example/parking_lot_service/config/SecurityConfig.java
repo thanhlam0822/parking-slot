@@ -24,7 +24,7 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/order/get-license-plate","/parking-slot/update-slot-status").permitAll()
+                        .requestMatchers("/order/get-license-plate", "/parking-slot/update-slot-status", "/ws-parking/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(gatewayTrustFilter, UsernamePasswordAuthenticationFilter.class);
