@@ -26,4 +26,6 @@ public class ParkingSlotEntity {
     private String level; // optional, if multi-floor
 
     private Boolean isIotEnabled = false;
+
+    private String macAddress;
 }

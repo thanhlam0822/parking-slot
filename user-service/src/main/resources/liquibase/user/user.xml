@@ -8,8 +8,12 @@
     <changeSet id="create-user-table" author="lamct">
 
         <createTable tableName="users">
-            <column name="id" type="BIGINT">
+            <column name="id" type="BIGINT" autoIncrement="true">
                 <constraints primaryKey="true" nullable="false"/>
+            </column>
+
+            <column name="auth_id" type="BIGINT">
+                <constraints nullable="false"/>
             </column>
 
             <column name="name" type="VARCHAR(255)"/>
@@ -18,10 +22,11 @@
             <column name="gender" type="VARCHAR(20)"/>
             <column name="address" type="VARCHAR(255)"/>
             <column name="avatar_url" type="VARCHAR(255)"/>
-            <column name="auth_id" type="BIGINT">
-                <constraints nullable="false"/>
-            </column>
         </createTable>
+
+        <createIndex tableName="users" indexName="idx_user_auth_id">
+            <column name="auth_id"/>
+        </createIndex>
 
     </changeSet>
 </databaseChangeLog>

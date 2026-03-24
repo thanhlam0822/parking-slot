@@ -8,6 +8,7 @@ import com.example.parking_lot_service.enums.ParkingSlotStatus;
 import com.example.parking_lot_service.repository.ParkingSlotRepository;
 import jakarta.ws.rs.NotFoundException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -19,6 +20,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class ParkingSlotService {
     private static final String DEFAULT_SLOT_PREFIX = "SLOT_";
     private static final String NOT_FOUND_SLOT = "Slot not found";
@@ -70,10 +72,9 @@ public class ParkingSlotService {
         return repository.findByParkingLotId(parkingLotId);
     }
 
-    public void updateSlotStatus(Long id, ParkingSlotStatus status) {
-        ParkingSlotEntity slot = repository.findById(id).orElseThrow(
-                () -> new NotFoundException(NOT_FOUND_SLOT)
-        );
+    public void updateStatusByMac(String mac, ParkingSlotStatus status) {
+        ParkingSlotEntity slot = repository.findByMacAddress(mac)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy Sensor với MAC: " + mac));
         slot.setStatus(status);
         repository.save(slot);
     }

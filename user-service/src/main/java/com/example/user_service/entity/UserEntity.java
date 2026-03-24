@@ -18,6 +18,7 @@ import java.time.LocalDate;
 @Table(name = "users")
 public class UserEntity {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String name;
     private String phoneNumber;
@@ -26,4 +27,6 @@ public class UserEntity {
     private Gender gender;
     private String address;
     private String avatarUrl;
+    @Column(name = "auth_id", nullable = false)
+    private Long authId;
 }

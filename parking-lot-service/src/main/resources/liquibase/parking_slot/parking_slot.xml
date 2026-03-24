@@ -20,4 +20,10 @@
         </createTable>
 
     </changeSet>
+
+    <changeSet id="add-mac-address-table-parking-slot" author="lamct">
+        <addColumn tableName="parking_slot">
+            <column name="mac_address" type="varchar(255)"/>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>
