@@ -18,7 +18,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         registry.addEndpoint("/ws-parking")
-                .setAllowedOrigins("http://localhost:5173", "http://localhost:8088")
+                .setAllowedOriginPatterns("*")
                 .withSockJS()
                 .setSuppressCors(true);
     }

@@ -20,11 +20,12 @@ public interface BookingRepository extends JpaRepository<BookingEntity, Long> {
     @Query(value = """
             SELECT b.time_start_order                                     as timeStartOrder,
                    pl.name                                                as name,
-                   b.code                                                   as code,
+                   b.code                                                 as code,
                    b.status                                               as status,
-                   DATE_ADD(b.time_start_order, INTERVAL duration MINUTE) AS timeEndOrder,
+                   DATE_ADD(b.time_start_order, INTERVAL duration MINUTE) as timeEndOrder,
                    pl.address                                             as address,
-                   b.txn_ref                                               as txnRef
+                   b.txn_ref                                              as txnRef,
+                   pl.id                                                  as parkingLotId
             FROM booking b
                      JOIN parking_lot pl ON pl.id = b.parking_lot_id
             WHERE b.status = :status

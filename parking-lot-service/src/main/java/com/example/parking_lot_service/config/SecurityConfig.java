@@ -16,19 +16,27 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @RequiredArgsConstructor
 @Slf4j
 public class SecurityConfig {
+    private static final String[] PUBLIC_ENDPOINTS = {
+            "/order/get-license-plate",
+            "/parking-slot/update-slot-status",
+            "/parking-lot-graph/find-by-parking-lot-id/**",
+            "/parking-slot/get-slot-by-status/**",
+            "/parking-slot/get-all-slots/**",
+            "/ws-parking/**"
+    };
+
     private final GatewayTrustFilter gatewayTrustFilter;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http
+        return http
                 .csrf(AbstractHttpConfigurer::disable)
-                .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/order/get-license-plate", "/parking-slot/update-slot-status", "/ws-parking/**").permitAll()
+                        .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
                         .anyRequest().authenticated()
                 )
-                .addFilterBefore(gatewayTrustFilter, UsernamePasswordAuthenticationFilter.class);
-
-        return http.build();
+                .addFilterBefore(gatewayTrustFilter, UsernamePasswordAuthenticationFilter.class)
+                .build();
     }
 }

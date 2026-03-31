@@ -25,4 +25,7 @@ public interface GetBookingByStatusProjection {
 
     @SuppressWarnings("unused")
     String getAddress();
+
+    @SuppressWarnings("unused")
+    Long getParkingLotId();
 }
