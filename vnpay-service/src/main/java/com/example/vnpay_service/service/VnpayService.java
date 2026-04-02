@@ -198,8 +198,6 @@ public class VnpayService {
                     // sau khi nó cập nhật DB thành công, hoặc bắn Kafka gọi Notification Service.
                     case USER_DEPOSIT_SLOT -> {
                         kafkaTemplate.send("deposit-succeeded-topic", eventDto);
-                        String deviceToken = "e6rNOLnWSGiFm6zIpk7_MK:APA91bEalxkppCSKisHG2TmsfrNjnJwqxD2Stv4kC53UMAkSRMHh9oG27Rk-Y8P0uSxr7zKK-F7Vl3NbFDSdsMC8Vn0WPPFlnippENq3lUldMh5RwRM37Ks";
-                        notificationService.sendPushNotification(deviceToken, "Thanh toán thành công", "Giao dịch #" + txnRef + " đã hoàn tất!");
                         log.info("Bắn Kafka -> Bãi xe: Đã nhận cọc cho TxnRef {}", txnRef);
                     }
                     case MONTHLY_PASS -> {

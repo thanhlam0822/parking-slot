@@ -35,13 +35,16 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
                 Claims claims = jwtUtil.extractAllClaims(token);
 
                 Long userId = claims.get("userId", Long.class);
+                Long authId = claims.get("authId",Long.class);
                 String role = claims.get("role", String.class);
                 String email = claims.get("email", String.class);
                 String name = claims.get("name", String.class);
 
+
                 ServerHttpRequest modifiedRequest = exchange.getRequest().mutate()
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                         .header("X-User-Id", String.valueOf(userId))
+                        .header("X-Auth-Id", String.valueOf(authId))
                         .header("X-User-Role", role)
                         .header("X-User-Email", email != null ? email : "")
                         .header("X-User-Name", name != null ? name : "")

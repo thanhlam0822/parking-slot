@@ -47,4 +47,16 @@ public class UserService {
                 .phoneNumber(userEntity.getPhoneNumber())
                 .build();
     }
+
+    public UserDto findByAuthId(Long authId) {
+        UserEntity userEntity =  userRepository
+                .findByAuthId(authId)
+                .orElseThrow(() -> new EntityNotFoundException("User not found with auth id: " + authId));
+        return UserDto
+                .builder()
+                .id(userEntity.getId())
+                .name(userEntity.getName())
+                .phoneNumber(userEntity.getPhoneNumber())
+                .build();
+    }
 }

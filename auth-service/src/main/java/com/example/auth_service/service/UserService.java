@@ -3,7 +3,7 @@ package com.example.auth_service.service;
 import com.example.auth_service.entity.AuthEntity;
 import com.example.auth_service.enums.Role;
 import com.example.auth_service.repository.AuthRepository;
-import com.example.auth_service.security.CustomUserDetails;
+import com.example.auth_service.config.CustomUserDetails;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;

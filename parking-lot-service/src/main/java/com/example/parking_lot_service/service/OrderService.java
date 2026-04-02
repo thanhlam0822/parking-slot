@@ -1,6 +1,7 @@
 package com.example.parking_lot_service.service;
 
 import com.example.parking_lot_service.dto.request.parking_lot_revenue.ParkingLotRevenueRequestDto;
+import com.example.parking_lot_service.dto.response.CheckoutSuccessDto;
 import com.example.parking_lot_service.dto.response.order.OrderResponse;
 import com.example.parking_lot_service.entity.BookingEntity;
 import com.example.parking_lot_service.entity.OrderEntity;
@@ -10,6 +11,7 @@ import com.example.parking_lot_service.enums.OrderStatus;
 import com.example.parking_lot_service.enums.RevenueType;
 import com.example.parking_lot_service.repository.OrderRepository;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,19 +30,22 @@ public class OrderService {
     private final ParkingLotService parkingLotService;
     private final NotificationService notificationService;
     private final ParkingLotRevenueService parkingLotRevenueService;
+    private final KafkaTemplate<String, Object> kafkaTemplate;
 
     public OrderService(@Lazy OrderRepository orderRepository,
                         @Lazy BookingService bookingService,
                         @Lazy PriceBlockService priceBlockService,
                         @Lazy ParkingLotService parkingLotService,
                         @Lazy NotificationService notificationService,
-                        @Lazy ParkingLotRevenueService parkingLotRevenueService) {
+                        @Lazy ParkingLotRevenueService parkingLotRevenueService,
+                        @Lazy KafkaTemplate<String, Object> kafkaTemplate) {
         this.orderRepository = orderRepository;
         this.bookingService = bookingService;
         this.priceBlockService = priceBlockService;
         this.parkingLotService = parkingLotService;
         this.notificationService = notificationService;
         this.parkingLotRevenueService = parkingLotRevenueService;
+        this.kafkaTemplate = kafkaTemplate;
     }
 
     public Optional<OrderEntity> findByBookingId(Long bookingId) {
@@ -123,25 +128,8 @@ public class OrderService {
                 .occurredAt(LocalDateTime.now())
                 .build();
         parkingLotRevenueService.saveRevenue(saveRevenueRequestDto);
-
-        sendCheckoutSuccessNotification(licensePlate, finalFee, now);
+        kafkaTemplate.send("checkout-succeeded-topic", new CheckoutSuccessDto(licensePlate, finalFee, now, booking.getUserId()));
         return new OrderResponse.UserCheckOutResponse(licensePlate, finalFee, now);
-    }
-
-    private void sendCheckoutSuccessNotification(String licensePlate, BigDecimal finalFee, LocalDateTime now) {
-        String title = "Checkout thành công";
-        String message = String.format(
-                "Xe %s đã rời bãi lúc %s, phí %,.0f VND. Cảm ơn quý khách!",
-                licensePlate,
-                now.format(DateTimeFormatter.ofPattern("HH:mm")),
-                finalFee
-        );
-
-        notificationService.sendPushNotification(
-                "e6rNOLnWSGiFm6zIpk7_MK:APA91bEalxkppCSKisHG2TmsfrNjnJwqxD2Stv4kC53UMAkSRMHh9oG27Rk-Y8P0uSxr7zKK-F7Vl3NbFDSdsMC8Vn0WPPFlnippENq3lUldMh5RwRM37Ks",
-                title,
-                message
-        );
     }
 
     private OrderEntity findOrderByLicensePlate(String licensePlate) {

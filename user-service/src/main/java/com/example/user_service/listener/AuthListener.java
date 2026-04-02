@@ -1,4 +1,4 @@
-package com.example.user_service.config;
+package com.example.user_service.listener;
 
 import com.example.user_service.dto.response.auth.AuthDto;
 import com.example.user_service.service.UserService;

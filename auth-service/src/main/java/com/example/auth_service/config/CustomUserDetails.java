@@ -1,79 +1,79 @@
-package com.example.auth_service.security;
+package com.example.auth_service.config;
 
 import com.example.auth_service.entity.AuthEntity;
-import com.example.auth_service.enums.Role;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import java.util.ArrayList;
+import java.time.LocalDate;
 import java.util.Collection;
-import java.util.List;
+import java.util.Collections;
 
 
 @Setter
 @Getter
 @Builder
-public class CustomUserDetails implements UserDetails {
+@ToString
+public class CustomUserDetails implements UserDetails { // Implement UserDetails
+    private Long authId;
     private Long userId;
-    private String password;
+    private String role;
+    private String name;
     private String email;
-    private Role role;
+    private String phoneNumber;
+    private LocalDate birthday;
+    private String gender;
+    private String address;
+    private String avatarUrl;
+    private String password;
 
-
-    public static CustomUserDetails fromEntity(AuthEntity authEntity) {
+    public static CustomUserDetails fromEntity(AuthEntity entity) {
         return CustomUserDetails.builder()
-                .email(authEntity.getEmail())
-                .userId(authEntity.getId())
-                .role(authEntity.getRole())
-                .password(authEntity.getPassword())
+                .authId(entity.getId())
+                .password(entity.getPassword())
+                .email(entity.getEmail())
+                .role(entity.getRole().name())
                 .build();
     }
 
     @Override
-    @JsonIgnore
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        List<GrantedAuthority> authorities = new ArrayList<>();
-        authorities.add(new SimpleGrantedAuthority("ROLE_" + this.role.name()));
-        return authorities;
+        if (role == null || role.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return Collections.singletonList(new SimpleGrantedAuthority(role.startsWith("ROLE_") ? role : "ROLE_" + role));
     }
 
     @Override
-    @JsonIgnore
     public String getPassword() {
         return password;
     }
 
     @Override
-    @JsonIgnore
     public String getUsername() {
         return email;
     }
 
     @Override
-    @JsonIgnore
     public boolean isAccountNonExpired() {
         return true;
     }
 
     @Override
-    @JsonIgnore
     public boolean isAccountNonLocked() {
         return true;
     }
 
     @Override
-    @JsonIgnore
     public boolean isCredentialsNonExpired() {
         return true;
     }
 
     @Override
-    @JsonIgnore
     public boolean isEnabled() {
         return true;
     }

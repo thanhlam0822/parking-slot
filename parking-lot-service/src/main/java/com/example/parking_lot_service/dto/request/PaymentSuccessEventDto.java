@@ -15,5 +15,6 @@ public class PaymentSuccessEventDto {
     private Long userId;
     private BigDecimal amount;
     private LocalDateTime paymentTime;
+    private Long authId;
 }
 

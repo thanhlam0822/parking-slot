@@ -1,6 +1,5 @@
-package com.example.auth_service.security;
+package com.example.auth_service.config;
 
-import com.example.auth_service.config.JwtRequestFilter;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,8 +24,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @RequiredArgsConstructor
 @Slf4j
 public class SecurityConfig {
-
-//    private final JwtRequestFilter jwtRequestFilter;
+    private final GatewayTrustFilter gatewayTrustFilter;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -38,8 +36,7 @@ public class SecurityConfig {
                 )
                 .exceptionHandling(exception -> exception
                         .accessDeniedHandler(accessDeniedHandler())
-                );
-//                .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class);
+                ).addFilterBefore(gatewayTrustFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

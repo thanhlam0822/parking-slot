@@ -1,11 +1,13 @@
 package com.example.auth_service.service;
 
+import com.example.auth_service.client.UserClient;
 import com.example.auth_service.dto.request.auth.SaveAuthRequestDto;
 import com.example.auth_service.dto.response.auth.AuthDto;
 import com.example.auth_service.dto.response.auth.SaveAuthResponseDto;
+import com.example.auth_service.dto.response.user.UserDto;
 import com.example.auth_service.entity.AuthEntity;
 import com.example.auth_service.repository.AuthRepository;
-import com.example.auth_service.security.CustomUserDetails;
+import com.example.auth_service.config.CustomUserDetails;
 import com.example.auth_service.utils.JwtUtil;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +30,7 @@ public class AuthService {
     private final JwtUtil jwtUtil;
     private final UserService userService;
     private final AuthRepository authRepository;
+    private final UserClient userClient;
 
     @Transactional
     public AuthEntity saveUser(SaveAuthRequestDto requestDto) {
@@ -59,7 +62,8 @@ public class AuthService {
                 )
         );
         var userDetails = (CustomUserDetails) auth.getPrincipal();
-        return jwtUtil.generateToken(userDetails);
+        Long userId = userClient.getInternalUserId(userDetails.getAuthId());
+        return jwtUtil.generateToken(userDetails, userId);
     }
 
     public List<AuthEntity> getByIdIn(List<Long> ids) {

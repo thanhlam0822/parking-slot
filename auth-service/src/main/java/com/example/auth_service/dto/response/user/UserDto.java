@@ -1,0 +1,16 @@
+package com.example.auth_service.dto.response.user;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@AllArgsConstructor
+@Builder
+public class UserDto {
+    private Long id;
+    private String name;
+    private String phoneNumber;
+}
