@@ -16,9 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.time.Duration;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,7 +26,6 @@ public class OrderService {
     private final BookingService bookingService;
     private final PriceBlockService priceBlockService;
     private final ParkingLotService parkingLotService;
-    private final NotificationService notificationService;
     private final ParkingLotRevenueService parkingLotRevenueService;
     private final KafkaTemplate<String, Object> kafkaTemplate;
 
@@ -36,14 +33,12 @@ public class OrderService {
                         @Lazy BookingService bookingService,
                         @Lazy PriceBlockService priceBlockService,
                         @Lazy ParkingLotService parkingLotService,
-                        @Lazy NotificationService notificationService,
                         @Lazy ParkingLotRevenueService parkingLotRevenueService,
                         @Lazy KafkaTemplate<String, Object> kafkaTemplate) {
         this.orderRepository = orderRepository;
         this.bookingService = bookingService;
         this.priceBlockService = priceBlockService;
         this.parkingLotService = parkingLotService;
-        this.notificationService = notificationService;
         this.parkingLotRevenueService = parkingLotRevenueService;
         this.kafkaTemplate = kafkaTemplate;
     }
@@ -100,23 +95,36 @@ public class OrderService {
         );
     }
 
-
     @Transactional
     public OrderResponse.UserCheckOutResponse userCheckOut(String licensePlate, Long deviceIdIn, Long deviceIdOut) {
         OrderEntity order = findOrderByLicensePlate(licensePlate);
         BookingEntity booking = findBookingForOrder(order);
-
+        if (booking.getStatus().equals(BookingStatus.COMPLETED)) {
+            throw new IllegalStateException(
+                    "User already checkout in " + order.getEndTime()
+            );
+        }
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime startTime = booking.getTimeStartOrder();
-        LocalDateTime endTime = startTime.plusMinutes(booking.getDuration());
-        long overtimeMinutes = calculateOvertimeMinutes(now, endTime);
 
         ParkingLotEntity parkingLot = parkingLotService.findById(order.getParkingLotId());
-        BigDecimal totalFee = calculateTotalFee(startTime, endTime, overtimeMinutes, order, parkingLot);
-        BigDecimal finalFee = totalFee.subtract(booking.getPrice());
+
+        BigDecimal actualFee = priceBlockService.calculateSumParkingFee(
+                startTime,
+                now,
+                order.getParkingLotId(),
+                parkingLot.getPriceDefault()
+        );
+
+        BigDecimal paidAmount = booking.getPrice();
+        BigDecimal difference = actualFee.subtract(paidAmount);
+
+        BigDecimal finalFee = difference.max(BigDecimal.ZERO);
+
         updateOrderAfterCheckout(order, now, finalFee);
         parkingLotService.incrementAvailable(order.getParkingLotId());
         updateBooking(booking);
+
 
         ParkingLotRevenueRequestDto.SaveRevenueRequestDto saveRevenueRequestDto = ParkingLotRevenueRequestDto
                 .SaveRevenueRequestDto
@@ -128,6 +136,8 @@ public class OrderService {
                 .occurredAt(LocalDateTime.now())
                 .build();
         parkingLotRevenueService.saveRevenue(saveRevenueRequestDto);
+
+
         kafkaTemplate.send("checkout-succeeded-topic", new CheckoutSuccessDto(licensePlate, finalFee, now, booking.getUserId()));
         return new OrderResponse.UserCheckOutResponse(licensePlate, finalFee, now);
     }
@@ -142,30 +152,9 @@ public class OrderService {
                 .orElseThrow(() -> new IllegalArgumentException("Booking not found for order: " + order.getId()));
     }
 
-    private long calculateOvertimeMinutes(LocalDateTime now, LocalDateTime endTime) {
-        if (!now.isAfter(endTime)) return 0;
-        return Duration.between(endTime, now).toMinutes();
-    }
-
-    private BigDecimal calculateTotalFee(
-            LocalDateTime startTime,
-            LocalDateTime endTime,
-            long overtimeMinutes,
-            OrderEntity order,
-            ParkingLotEntity parkingLot
-    ) {
-        LocalDateTime adjustedEndTime = endTime.plusMinutes(overtimeMinutes);
-        return priceBlockService.calculateSumParkingFee(
-                startTime,
-                adjustedEndTime,
-                order.getParkingLotId(),
-                parkingLot.getPriceDefault()
-        );
-    }
-
-    private void updateOrderAfterCheckout(OrderEntity order, LocalDateTime now, BigDecimal finalFee) {
+    private void updateOrderAfterCheckout(OrderEntity order, LocalDateTime now, BigDecimal actualFee) {
         order.setEndTime(now);
-        order.setFee(finalFee);
+        order.setFee(actualFee);
         order.setStatus(OrderStatus.COMPLETED);
         orderRepository.save(order);
     }

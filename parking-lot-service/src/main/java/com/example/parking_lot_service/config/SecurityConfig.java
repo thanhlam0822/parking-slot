@@ -17,7 +17,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @Slf4j
 public class SecurityConfig {
     private static final String[] PUBLIC_ENDPOINTS = {
-            "/order/get-license-plate",
+            "/order/user-check-in",
+            "/order/user-check-out",
             "/parking-slot/update-slot-status",
             "/parking-lot-graph/find-by-parking-lot-id/**",
             "/parking-slot/get-slot-by-status/**",

@@ -224,24 +224,20 @@ public class ParkingLotService {
 
     @Transactional
     public void releaseSlots() {
-        log.info("[Release Slots] Bắt đầu kiểm tra các booking chưa thanh toán quá 15 phút.");
 
         LocalDateTime fifteenMinsAgo = LocalDateTime.now().minusMinutes(15);
         List<BookingEntity> expiredBookings = bookingService
                 .findByStatusAndTimeBefore(BookingStatus.PENDING_PAYMENT, fifteenMinsAgo);
 
         if (expiredBookings.isEmpty()) {
-            log.info("[Release Slots] Không có booking nào quá hạn. Kết thúc luồng.");
             return;
         }
 
-        log.info("[Release Slots] Tìm thấy {} booking quá hạn. Tiến hành hủy...", expiredBookings.size());
 
         if (log.isDebugEnabled()) {
             List<Long> expiredBookingIds = expiredBookings.stream()
                     .map(BookingEntity::getId)
                     .toList();
-            log.debug("[Release Slots] Danh sách Booking ID sẽ bị hủy: {}", expiredBookingIds);
         }
 
         expiredBookings.forEach(order -> order.setStatus(BookingStatus.CANCEL));
@@ -260,9 +256,6 @@ public class ParkingLotService {
             long slotsToReturn = slotsToReturnPerLot.get(lot.getId());
             int oldAvailable = lot.getAvailable();
             lot.setAvailable(oldAvailable + (int) slotsToReturn);
-
-            log.info("[Release Slots] Bãi xe ID {}: Hoàn trả {} slot (Slot trống: {} -> {})",
-                    lot.getId(), slotsToReturn, oldAvailable, lot.getAvailable());
         }
 
         repository.saveAll(parkingLots);
