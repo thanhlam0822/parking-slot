@@ -21,6 +21,6 @@ public class AuthListener {
     @KafkaListener(topics = TOPIC_NAME, groupId = "auth")
     public void consume(ConsumerRecord<String, AuthDto> auth) {
         AuthDto authDto = objectMapper.convertValue(auth.value(), AuthDto.class);
-        userService.saveUser(authDto);
+//        userService.saveUser(authDto);
     }
 }

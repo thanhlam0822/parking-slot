@@ -22,5 +22,11 @@
             </column>
         </createTable>
     </changeSet>
-
+    <changeSet id="add-user-id-to-auth-table" author="lamct">
+        <addColumn tableName="auth">
+            <column name="user_id" type="BIGINT">
+                <constraints nullable="true" unique="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>

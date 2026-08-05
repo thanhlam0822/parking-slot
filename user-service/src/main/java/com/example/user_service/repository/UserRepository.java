@@ -10,6 +10,6 @@ import java.util.Optional;
 @Repository
 public interface UserRepository extends JpaRepository<UserEntity, Long> {
     List<UserEntity> findByIdIn(List<Long> ids);
-
     Optional<UserEntity> findByAuthId(Long authId);
+    Boolean existsByPhoneNumber(String phoneNumber);
 }

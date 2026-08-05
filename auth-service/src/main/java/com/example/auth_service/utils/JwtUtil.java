@@ -21,10 +21,10 @@ public class JwtUtil {
 
     public static final SignatureAlgorithm SIGNATURE_ALGORITHM = SignatureAlgorithm.HS512;
 
-    public String generateToken(CustomUserDetails userDetails, Long internalUserId) {
+    public String generateToken(CustomUserDetails userDetails) {
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + jwtExpiration);
-        Map<String, Object> claims = getCustomClaims(userDetails, internalUserId);
+        Map<String, Object> claims = getCustomClaims(userDetails);
         return Jwts.builder()
                 .setClaims(claims)
                 .setSubject(userDetails.getUsername())
@@ -34,10 +34,10 @@ public class JwtUtil {
                 .compact();
     }
 
-    private Map<String, Object> getCustomClaims(CustomUserDetails userDetails, Long internalUserId) {
+    private Map<String, Object> getCustomClaims(CustomUserDetails userDetails) {
         Map<String, Object> claims = new HashMap<>();
         claims.put("authId", userDetails.getAuthId());
-        claims.put("userId", internalUserId);
+        claims.put("userId", userDetails.getUserId());
         claims.put("role", userDetails.getRole());
         claims.put("email", userDetails.getEmail());
         return claims;

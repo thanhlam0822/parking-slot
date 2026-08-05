@@ -37,6 +37,7 @@ public class CustomUserDetails implements UserDetails { // Implement UserDetails
                 .password(entity.getPassword())
                 .email(entity.getEmail())
                 .role(entity.getRole().name())
+                .userId(entity.getUserId())
                 .build();
     }
 

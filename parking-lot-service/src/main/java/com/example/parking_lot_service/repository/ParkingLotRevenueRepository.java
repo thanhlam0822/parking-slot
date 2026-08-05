@@ -22,7 +22,7 @@ public interface ParkingLotRevenueRepository extends JpaRepository<ParkingLotRev
                 SELECT DATE(r.occurredAt) AS day,
                        SUM(r.amount) AS total
                 FROM ParkingLotRevenueEntity r
-                WHERE r.parkingLotId = (SELECT p.id FROM ParkingLotEntity p WHERE p.ownerId = :ownerId)
+                WHERE r.parkingLotId IN (SELECT p.id FROM ParkingLotEntity p WHERE p.ownerId = :ownerId)
                   AND r.occurredAt >= :start
                   AND r.occurredAt < :end
                 GROUP BY DATE(r.occurredAt)

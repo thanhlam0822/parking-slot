@@ -11,4 +11,6 @@ public interface AuthRepository extends JpaRepository<AuthEntity, Long> {
     AuthEntity findByEmail(String email);
 
     List<AuthEntity> findByIdIn(List<Long> ids);
+
+    Boolean existsByEmail(String email);
 }

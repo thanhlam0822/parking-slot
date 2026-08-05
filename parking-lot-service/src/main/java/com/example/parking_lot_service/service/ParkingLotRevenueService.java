@@ -25,7 +25,6 @@ public class ParkingLotRevenueService {
         LocalDate monday = LocalDate.now().with(DayOfWeek.MONDAY);
         LocalDateTime startOfWeek = monday.atStartOfDay();
         LocalDateTime endOfWeek = startOfWeek.plusWeeks(1);
-
         List<ParkingLotRevenueRepository.DailyRevenueProjection> result =
                 repository.getWeeklyRevenueForOwner(ownerId, startOfWeek, endOfWeek);
 
