@@ -9,8 +9,8 @@ import com.example.parking_lot_service.entity.ParkingLotEntity;
 import com.example.parking_lot_service.security.CustomUserDetails;
 import com.example.parking_lot_service.service.ParkingLotService;
 import lombok.RequiredArgsConstructor;
-import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.springframework.data.domain.Page;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -24,8 +24,8 @@ import java.util.List;
 public class ParkingLotController {
     private final ParkingLotService parkingLotService;
 
-    @PostMapping("/create")
-    public ParkingLotEntity create(@RequestBody CreateParkingLotRequestDto requestDto,
+    @PostMapping(value = "/create", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ParkingLotEntity create(@ModelAttribute CreateParkingLotRequestDto requestDto,
                                    @AuthenticationPrincipal CustomUserDetails currentUser) {
         return parkingLotService.create(requestDto, currentUser.getUserId());
     }
@@ -65,5 +65,13 @@ public class ParkingLotController {
                                                                       @RequestParam int page,
                                                                       @RequestParam int size) {
         return ResponseEntity.ok(parkingLotService.getOwnerParkingLots(currentUser.getUserId(), page, size));
+    }
+
+    @GetMapping("/my-active-parking-lots")
+    public ResponseEntity<Page<ParkingLotEntity>> getMyActiveParkingLots(@AuthenticationPrincipal CustomUserDetails currentUser,
+                                                                         @RequestParam int page,
+                                                                         @RequestParam int size) {
+        Page<ParkingLotEntity> result = parkingLotService.getMyActiveParkingLots(currentUser.getUserId(), page, size);
+        return ResponseEntity.ok(result);
     }
 }

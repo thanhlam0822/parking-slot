@@ -11,6 +11,7 @@ import com.example.parking_lot_service.dto.response.parking_lot.UnverifiedParkin
 import com.example.parking_lot_service.dto.response.user.UserDto;
 import com.example.parking_lot_service.entity.BookingEntity;
 import com.example.parking_lot_service.entity.ParkingLotEntity;
+import com.example.parking_lot_service.entity.ParkingLotImageEntity;
 import com.example.parking_lot_service.entity.ParkingLotVerificationEntity;
 import com.example.parking_lot_service.enums.BookingStatus;
 import com.example.parking_lot_service.enums.ParkingLotStatus;
@@ -24,8 +25,10 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -45,6 +48,8 @@ public class ParkingLotService {
     private PriceBlockService priceBlockService;
     private BookingService bookingService;
     private OrderService orderService;
+    private FileStorageService fileStorageService;
+    private ParkingLotImageService parkingLotImageService;
 
     @Autowired
     public ParkingLotService(@Lazy ParkingLotRepository repository,
@@ -53,7 +58,9 @@ public class ParkingLotService {
                              @Lazy UserClient userClient,
                              @Lazy PriceBlockService priceBlockService,
                              @Lazy BookingService bookingService,
-                             @Lazy OrderService orderService) {
+                             @Lazy OrderService orderService,
+                             @Lazy FileStorageService fileStorageService,
+                             @Lazy ParkingLotImageService parkingLotImageService) {
         this.repository = repository;
         this.parkingLotVerificationService = parkingLotVerificationService;
         this.authClient = authClient;
@@ -61,8 +68,11 @@ public class ParkingLotService {
         this.priceBlockService = priceBlockService;
         this.bookingService = bookingService;
         this.orderService = orderService;
+        this.fileStorageService = fileStorageService;
+        this.parkingLotImageService = parkingLotImageService;
     }
 
+    @Transactional
     public ParkingLotEntity create(CreateParkingLotRequestDto requestDto, Long userId) {
         int totalSlots = requestDto.getTotalSlots();
         ParkingLotEntity saved = repository.save(ParkingLotEntity
@@ -73,10 +83,26 @@ public class ParkingLotService {
                 .latitude(requestDto.getLatitude())
                 .longitude(requestDto.getLongitude())
                 .capacity(totalSlots)
+                .available(totalSlots)
                 .priceDefault(requestDto.getPricePerHour())
                 .status(ParkingLotStatus.PENDING_VERIFICATION)
                 .createdAt(new Date())
                 .build());
+
+        List<MultipartFile> files = requestDto.getImages();
+        if (files != null && !files.isEmpty()) {
+            for (MultipartFile file : files) {
+                if (file != null && !file.isEmpty()) {
+                    String imageUrl = fileStorageService.storeFile(file, "parking-lots");
+                    parkingLotImageService.save(ParkingLotImageEntity.builder()
+                            .parkingLotId(saved.getId())
+                            .imageUrl(imageUrl)
+                            .createdAt(new Date())
+                            .build());
+                }
+            }
+        }
+
         parkingLotVerificationService.create(saved.getId());
         return saved;
     }
@@ -220,6 +246,19 @@ public class ParkingLotService {
     public Page<ParkingLotEntity> getOwnerParkingLots(Long ownerId, int page, int size) {
         Pageable pageable = PageRequest.of(page - 1, size);
         return repository.findByOwnerId(ownerId, pageable);
+    }
+
+    public Page<ParkingLotEntity> getMyActiveParkingLots(Long ownerId, int page, int size) {
+        return findByStatus(ownerId, ParkingLotStatus.ACTIVE, page, size);
+    }
+
+    public Page<ParkingLotEntity> findByStatus(Long ownerId, ParkingLotStatus status, int page, int size) {
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(Sort.Direction.DESC, "createdAt")
+        );
+        return repository.findByOwnerIdAndStatus(ownerId, status, pageable);
     }
 
     @Transactional

@@ -41,7 +41,7 @@ public class FileStorageService {
         }
 
         String extension = getExtensionFromContentType(contentType);
-        String uniqueFileName = UUID.randomUUID().toString() + extension;
+        String uniqueFileName = UUID.randomUUID() + extension;
 
         try {
             Path targetLocation = this.fileStorageLocation.resolve(uniqueFileName);

@@ -75,4 +75,5 @@ public interface ParkingLotRepository extends JpaRepository<ParkingLotEntity, Lo
 
     List<ParkingLotEntity> findAllByIdIn(List<Long> ids);
 
+    Page<ParkingLotEntity> findByOwnerIdAndStatus(Long ownerId, ParkingLotStatus status, Pageable pageable);
 }

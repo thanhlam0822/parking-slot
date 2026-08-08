@@ -13,4 +13,5 @@
     <include file="/liquibase/price_block/price_block.xml"/>
     <include file="/liquibase/parking_lot_graph/parking_lot_graph.xml"/>
     <include file="/liquibase/parking_lot_path/parking_lot_path.xml"/>
+    <include file="/liquibase/parking_lot/parking_lot_image.xml"/>
 </databaseChangeLog>

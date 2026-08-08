@@ -3,11 +3,13 @@ package com.example.user_service.service;
 import com.example.user_service.dto.request.UserCreatedEventDto;
 import com.example.user_service.dto.response.auth.AuthDto;
 import com.example.user_service.dto.response.user.UserDto;
+import com.example.user_service.dto.response.user.UserProfileResponse;
 import com.example.user_service.entity.UserEntity;
 import com.example.user_service.enums.Gender;
 import com.example.user_service.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,6 +18,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class UserService {
     private static final String USER_CREATED_TOPIC = "user.created.topic";
     private final UserRepository userRepository;
@@ -73,6 +76,25 @@ public class UserService {
                 .id(userEntity.getId())
                 .name(userEntity.getName())
                 .phoneNumber(userEntity.getPhoneNumber())
+                .build();
+    }
+
+    @Transactional(readOnly = true)
+    public UserProfileResponse getMyProfile(Long userId) {
+        log.info("Fetching user profile for authId: {}", userId);
+
+        UserEntity user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy thông tin người dùng cho Auth ID: " + userId));
+
+        return UserProfileResponse.builder()
+                .id(user.getId())
+                .authId(user.getAuthId())
+                .name(user.getName())
+                .phoneNumber(user.getPhoneNumber())
+                .birthday(user.getBirthday())
+                .gender(user.getGender())
+                .address(user.getAddress())
+                .avatarUrl(user.getAvatarUrl())
                 .build();
     }
 }

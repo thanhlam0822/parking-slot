@@ -2,16 +2,17 @@ package com.example.user_service.rest;
 
 import com.example.user_service.config.CustomUserDetails;
 import com.example.user_service.dto.response.ApiResponse;
-import com.example.user_service.dto.response.auth.AuthDto;
 import com.example.user_service.dto.response.user.UserDto;
+import com.example.user_service.dto.response.user.UserProfileResponse;
 import com.example.user_service.entity.UserEntity;
 import com.example.user_service.service.UserService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
@@ -31,8 +32,9 @@ public class UserController {
         return ResponseEntity.ok(userService.findById(id));
     }
 
-    @GetMapping("/me/profile")
-    public ResponseEntity<UserDto> getMyProfile(@AuthenticationPrincipal CustomUserDetails authUser) {
-        return ResponseEntity.ok(userService.findByAuthId(authUser.getAuthId()));
+    @GetMapping("/profile/me")
+    public ResponseEntity<ApiResponse<UserProfileResponse>> getMyProfile(@AuthenticationPrincipal CustomUserDetails currentUser) {
+        UserProfileResponse profile = userService.getMyProfile(currentUser.getUserId());
+        return ResponseEntity.ok(ApiResponse.ok("", profile));
     }
 }
