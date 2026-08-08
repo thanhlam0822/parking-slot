@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,14 +32,16 @@ public interface ParkingLotRepository extends JpaRepository<ParkingLotEntity, Lo
                                                  BigDecimal longitude);
 
     @Query("""
-            SELECT p from ParkingLotEntity p
-            JOIN ParkingLotVerificationEntity plv ON p.id = plv.parkingLotId
-            WHERE p.status = :parkingLotStatus
-            AND plv.status = :verifiedStatus
-            """)
-    Page<ParkingLotEntity> getUnverifiedParkingLots(Pageable pageable,
-                                                    ParkingLotStatus parkingLotStatus,
-                                                    VerificationStatus verifiedStatus);
+        SELECT p FROM ParkingLotEntity p
+        JOIN ParkingLotVerificationEntity plv ON p.id = plv.parkingLotId
+        WHERE (:verifiedStatus IS NULL OR plv.status = :verifiedStatus)
+          AND (:keyword IS NULL OR TRIM(:keyword) = '' OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%')))
+        """)
+    Page<ParkingLotEntity> getParkingLotsByVerificationStatus(
+            Pageable pageable,
+            @Param("verifiedStatus") VerificationStatus verifiedStatus,
+            @Param("keyword") String keyword
+    );
 
     @Query(value = """
             SELECT p.*

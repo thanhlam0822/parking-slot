@@ -4,8 +4,9 @@ import com.example.parking_lot_service.dto.request.parking_lot.CreateParkingLotR
 import com.example.parking_lot_service.dto.request.parking_lot.GetParkingLotsRequestDto;
 import com.example.parking_lot_service.dto.response.parking_lot.ParkingLotDetailDto;
 import com.example.parking_lot_service.dto.response.parking_lot.ParkingLotDto;
-import com.example.parking_lot_service.dto.response.parking_lot.UnverifiedParkingLotDto;
+import com.example.parking_lot_service.dto.response.parking_lot.ParkingLotVerificationResponse;
 import com.example.parking_lot_service.entity.ParkingLotEntity;
+import com.example.parking_lot_service.enums.VerificationStatus;
 import com.example.parking_lot_service.security.CustomUserDetails;
 import com.example.parking_lot_service.service.ParkingLotService;
 import lombok.RequiredArgsConstructor;
@@ -30,10 +31,12 @@ public class ParkingLotController {
         return parkingLotService.create(requestDto, currentUser.getUserId());
     }
 
-    @GetMapping("get-unverified-parking-lots")
-    public Page<UnverifiedParkingLotDto> getUnverifiedParkingLots(@RequestParam int page,
-                                                                  @RequestParam int size) {
-        return parkingLotService.getUnverifiedParkingLots(page, size);
+    @GetMapping("get-parking-lots-by-verification-status")
+    public Page<ParkingLotVerificationResponse> getParkingLotsByVerificationStatus(@RequestParam int page,
+                                                                                   @RequestParam int size,
+                                                                                   @RequestParam(name = "status", required = false) VerificationStatus status,
+                                                                                   @RequestParam(name = "keyword", required = false) String keyword) {
+        return parkingLotService.getParkingLotsByVerificationStatus(page, size, status, keyword);
     }
 
     @GetMapping("/get-nearest-parking-lots")

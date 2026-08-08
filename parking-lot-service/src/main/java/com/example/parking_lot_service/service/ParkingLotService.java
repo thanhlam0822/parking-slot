@@ -1,13 +1,11 @@
 package com.example.parking_lot_service.service;
 
-import com.example.parking_lot_service.client.AuthClient;
 import com.example.parking_lot_service.client.UserClient;
 import com.example.parking_lot_service.dto.request.parking_lot.CreateParkingLotRequestDto;
 import com.example.parking_lot_service.dto.request.parking_lot.GetParkingLotsRequestDto;
-import com.example.parking_lot_service.dto.response.auth.AuthDto;
 import com.example.parking_lot_service.dto.response.parking_lot.ParkingLotDetailDto;
 import com.example.parking_lot_service.dto.response.parking_lot.ParkingLotDto;
-import com.example.parking_lot_service.dto.response.parking_lot.UnverifiedParkingLotDto;
+import com.example.parking_lot_service.dto.response.parking_lot.ParkingLotVerificationResponse;
 import com.example.parking_lot_service.dto.response.user.UserDto;
 import com.example.parking_lot_service.entity.BookingEntity;
 import com.example.parking_lot_service.entity.ParkingLotEntity;
@@ -43,7 +41,6 @@ public class ParkingLotService {
     private static final String NOT_FOUND_PARKING_LOT = "Parking lot not found";
     private ParkingLotRepository repository;
     private ParkingLotVerificationService parkingLotVerificationService;
-    private AuthClient authClient;
     private UserClient userClient;
     private PriceBlockService priceBlockService;
     private BookingService bookingService;
@@ -54,7 +51,6 @@ public class ParkingLotService {
     @Autowired
     public ParkingLotService(@Lazy ParkingLotRepository repository,
                              @Lazy ParkingLotVerificationService parkingLotVerificationService,
-                             @Lazy AuthClient authClient,
                              @Lazy UserClient userClient,
                              @Lazy PriceBlockService priceBlockService,
                              @Lazy BookingService bookingService,
@@ -63,7 +59,6 @@ public class ParkingLotService {
                              @Lazy ParkingLotImageService parkingLotImageService) {
         this.repository = repository;
         this.parkingLotVerificationService = parkingLotVerificationService;
-        this.authClient = authClient;
         this.userClient = userClient;
         this.priceBlockService = priceBlockService;
         this.bookingService = bookingService;
@@ -135,12 +130,15 @@ public class ParkingLotService {
         repository.save(parkingLotEntity);
     }
 
-    public Page<UnverifiedParkingLotDto> getUnverifiedParkingLots(int page, int size) {
+    public Page<ParkingLotVerificationResponse> getParkingLotsByVerificationStatus(int page,
+                                                                                   int size,
+                                                                                   VerificationStatus verificationStatus,
+                                                                                   String keyword) {
         Pageable pageable = PageRequest.of(page, size);
 
-        Page<ParkingLotEntity> parkingLotEntityPage = repository.getUnverifiedParkingLots(pageable,
-                ParkingLotStatus.PENDING_VERIFICATION,
-                VerificationStatus.PENDING);
+        Page<ParkingLotEntity> parkingLotEntityPage = repository.getParkingLotsByVerificationStatus(pageable,
+                verificationStatus,
+                keyword);
 
         List<Long> userIds = parkingLotEntityPage.getContent().stream()
                 .map(ParkingLotEntity::getOwnerId)
@@ -149,12 +147,6 @@ public class ParkingLotService {
         List<Long> parkingLotIds = parkingLotEntityPage.getContent().stream()
                 .map(ParkingLotEntity::getId)
                 .toList();
-
-        Map<Long, String> mapUserName = authClient.getByIdIn(userIds).stream()
-                .collect(Collectors.toMap(
-                        AuthDto::getId,
-                        AuthDto::getEmail
-                ));
 
         Map<Long, UserDto> mapUserInfo = userClient.findByIdIn(userIds).stream()
                 .collect(Collectors.toMap(
@@ -173,13 +165,19 @@ public class ParkingLotService {
         return parkingLotEntityPage
                 .map(entity -> {
                     Long ownerId = entity.getOwnerId();
-                    Long id = entity.getId();
-                    return UnverifiedParkingLotDto.builder()
-                            .id(ownerId)
-                            .gmail(mapUserName.getOrDefault(ownerId, ""))
-                            .userDto(mapUserInfo.getOrDefault(ownerId, null))
-                            .parkingLot(entity)
-                            .parkingLotVerification(mapParkingLotVerification.getOrDefault(id, null))
+                    Long parkingLotId = entity.getId();
+
+                    var verification = mapParkingLotVerification.get(parkingLotId);
+                    var userInfo = mapUserInfo.get(ownerId);
+
+                    return ParkingLotVerificationResponse.builder()
+                            .id(verification != null ? verification.getId() : null)
+                            .parkingLotId(parkingLotId)
+                            .parkingLotName(entity.getName())
+                            .parkingLotAddress(entity.getAddress())
+                            .ownerName(userInfo != null ? userInfo.getName() : "N/A")
+                            .createdDate(entity.getCreatedAt())
+                            .status(verification != null ? verification.getStatus() : null)
                             .build();
                 });
     }
