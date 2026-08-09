@@ -2,6 +2,7 @@ package com.example.parking_lot_service.rest;
 
 import com.example.parking_lot_service.dto.request.parking_lot.CreateParkingLotRequestDto;
 import com.example.parking_lot_service.dto.request.parking_lot.GetParkingLotsRequestDto;
+import com.example.parking_lot_service.dto.response.parking_lot.ApprovalParkingLotDetail;
 import com.example.parking_lot_service.dto.response.parking_lot.ParkingLotDetailDto;
 import com.example.parking_lot_service.dto.response.parking_lot.ParkingLotDto;
 import com.example.parking_lot_service.dto.response.parking_lot.ParkingLotVerificationResponse;
@@ -13,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,12 +33,19 @@ public class ParkingLotController {
         return parkingLotService.create(requestDto, currentUser.getUserId());
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("get-parking-lots-by-verification-status")
     public Page<ParkingLotVerificationResponse> getParkingLotsByVerificationStatus(@RequestParam int page,
                                                                                    @RequestParam int size,
                                                                                    @RequestParam(name = "status", required = false) VerificationStatus status,
                                                                                    @RequestParam(name = "keyword", required = false) String keyword) {
         return parkingLotService.getParkingLotsByVerificationStatus(page, size, status, keyword);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("get-approval-parking-lot-detail")
+    public ResponseEntity<ApprovalParkingLotDetail> getApprovalParkingLotDetail(@RequestParam Long parkingLotId) {
+        return ResponseEntity.ok(parkingLotService.getApprovalParkingLotDetail(parkingLotId));
     }
 
     @GetMapping("/get-nearest-parking-lots")

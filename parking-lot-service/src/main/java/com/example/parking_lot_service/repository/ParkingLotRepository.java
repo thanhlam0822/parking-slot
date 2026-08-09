@@ -36,6 +36,7 @@ public interface ParkingLotRepository extends JpaRepository<ParkingLotEntity, Lo
         JOIN ParkingLotVerificationEntity plv ON p.id = plv.parkingLotId
         WHERE (:verifiedStatus IS NULL OR plv.status = :verifiedStatus)
           AND (:keyword IS NULL OR TRIM(:keyword) = '' OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%')))
+          ORDER BY p.createdAt DESC
         """)
     Page<ParkingLotEntity> getParkingLotsByVerificationStatus(
             Pageable pageable,

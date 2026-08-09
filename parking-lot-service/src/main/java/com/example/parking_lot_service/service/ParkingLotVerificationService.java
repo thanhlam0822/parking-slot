@@ -1,6 +1,7 @@
 package com.example.parking_lot_service.service;
 
 import com.example.parking_lot_service.dto.request.parking_lot_verification.VerifyParkingLotRequestDto;
+import com.example.parking_lot_service.dto.response.parking_lot.ParkingLotVerificationStatsResponse;
 import com.example.parking_lot_service.entity.ParkingLotEntity;
 import com.example.parking_lot_service.entity.ParkingLotVerificationEntity;
 import com.example.parking_lot_service.enums.ParkingLotStatus;
@@ -11,6 +12,8 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
 
@@ -75,5 +78,19 @@ public class ParkingLotVerificationService {
 
     public List<ParkingLotVerificationEntity> findByParkingLotIds(List<Long> parkingLotIds) {
         return repository.findByParkingLotIdIn(parkingLotIds);
+    }
+
+    public ParkingLotVerificationStatsResponse getStats() {
+        Date startOfDay = Date.from(
+                LocalDate.now()
+                        .atStartOfDay(ZoneId.systemDefault())
+                        .toInstant()
+        );
+        return repository.getVerificationStats(startOfDay);
+    }
+
+    public ParkingLotVerificationEntity findByParkingLotId(Long parkingLotId) {
+        return repository.findByParkingLotId(parkingLotId)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy bản phê duyệt bãi đỗ xe !"));
     }
 }

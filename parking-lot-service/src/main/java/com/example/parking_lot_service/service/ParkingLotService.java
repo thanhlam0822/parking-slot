@@ -3,6 +3,7 @@ package com.example.parking_lot_service.service;
 import com.example.parking_lot_service.client.UserClient;
 import com.example.parking_lot_service.dto.request.parking_lot.CreateParkingLotRequestDto;
 import com.example.parking_lot_service.dto.request.parking_lot.GetParkingLotsRequestDto;
+import com.example.parking_lot_service.dto.response.parking_lot.ApprovalParkingLotDetail;
 import com.example.parking_lot_service.dto.response.parking_lot.ParkingLotDetailDto;
 import com.example.parking_lot_service.dto.response.parking_lot.ParkingLotDto;
 import com.example.parking_lot_service.dto.response.parking_lot.ParkingLotVerificationResponse;
@@ -47,7 +48,6 @@ public class ParkingLotService {
     private OrderService orderService;
     private FileStorageService fileStorageService;
     private ParkingLotImageService parkingLotImageService;
-
     @Autowired
     public ParkingLotService(@Lazy ParkingLotRepository repository,
                              @Lazy ParkingLotVerificationService parkingLotVerificationService,
@@ -257,6 +257,44 @@ public class ParkingLotService {
                 Sort.by(Sort.Direction.DESC, "createdAt")
         );
         return repository.findByOwnerIdAndStatus(ownerId, status, pageable);
+    }
+
+    public ApprovalParkingLotDetail getApprovalParkingLotDetail(Long parkingLotId) {
+        ParkingLotEntity parkingLot = repository.findById(parkingLotId)
+                .orElseThrow(() -> new RuntimeException("Bãi đỗ xe không tồn tại!"));
+
+        ParkingLotVerificationEntity parkingLotVerification = parkingLotVerificationService
+                .findByParkingLotId(parkingLotId);
+
+        List<String> images = parkingLotImageService.findByParkingLotId(parkingLotId)
+                .stream().map(ParkingLotImageEntity::getImageUrl).toList();
+
+        Long ownerId = parkingLot.getOwnerId();
+        Map<Long, UserDto> mapUserInfo = userClient
+                .findByIdIn(List.of(ownerId)).stream()
+                .collect(Collectors.toMap(
+                        UserDto::getId,
+                        Function.identity()
+                ));
+        var userInfo = mapUserInfo.get(ownerId);
+
+        return ApprovalParkingLotDetail
+                .builder()
+                .parkingLotId(parkingLotId)
+                .ownerName(userInfo != null ? userInfo.getName() : "N/A")
+                .parkingLotName(parkingLot.getName())
+                .verifyStatus(parkingLotVerification.getStatus())
+                .parkingLotStatus(parkingLot.getStatus())
+                .capacity(parkingLot.getCapacity())
+                .availableSlots(parkingLot.getAvailable())
+                .priceDefault(parkingLot.getPriceDefault())
+                .address(parkingLot.getAddress())
+                .createdAt(parkingLot.getCreatedAt())
+                .updatedAt(parkingLot.getUpdatedAt())
+                .lat(parkingLot.getLatitude())
+                .lng(parkingLot.getLongitude())
+                .images(images)
+                .build();
     }
 
     @Transactional

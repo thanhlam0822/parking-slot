@@ -6,6 +6,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class ParkingLotImageService {
@@ -14,5 +16,9 @@ public class ParkingLotImageService {
     @Transactional
     public void save(ParkingLotImageEntity entity) {
         repository.save(entity);
+    }
+
+    List<ParkingLotImageEntity> findByParkingLotId(Long parkingLotId) {
+        return repository.findByParkingLotId(parkingLotId);
     }
 }
