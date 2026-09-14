@@ -10,6 +10,7 @@ import com.example.parking_lot_service.enums.BookingStatus;
 import com.example.parking_lot_service.enums.OrderStatus;
 import com.example.parking_lot_service.enums.RevenueType;
 import com.example.parking_lot_service.repository.OrderRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
@@ -21,6 +22,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@Slf4j
 public class OrderService {
     private final OrderRepository orderRepository;
     private final BookingService bookingService;
@@ -68,6 +70,9 @@ public class OrderService {
 
     @Transactional
     public void userCheckIn(String licensePlate, Long deviceIdIn, Long deviceIdOut) {
+        long timeStartCallApi = System.currentTimeMillis();
+        log.info("START userCheckIn - licensePlate: {}", licensePlate);
+
         BookingEntity booking = bookingService.findByLicensePlate(licensePlate)
                 .orElseThrow(() -> new IllegalArgumentException("No booking found for license plate today: " + licensePlate));
 
@@ -93,10 +98,17 @@ public class OrderService {
                 booking.getId(),
                 booking.getParkingLotId()
         );
+
+        long timeEndCallApi = System.currentTimeMillis();
+        log.info("END userCheckIn - tổng thời gian: {} ms", timeEndCallApi - timeStartCallApi);
     }
 
     @Transactional
     public OrderResponse.UserCheckOutResponse userCheckOut(String licensePlate, Long deviceIdIn, Long deviceIdOut) {
+        long timeStartCallApi = System.currentTimeMillis();
+        log.info("START userCheckIn - licensePlate: {}", licensePlate);
+
+
         OrderEntity order = findOrderByLicensePlate(licensePlate);
         BookingEntity booking = findBookingForOrder(order);
         if (booking.getStatus().equals(BookingStatus.COMPLETED)) {
@@ -139,6 +151,8 @@ public class OrderService {
 
 
         kafkaTemplate.send("checkout-succeeded-topic", new CheckoutSuccessDto(licensePlate, finalFee, now, booking.getUserId()));
+        long timeEndCallApi = System.currentTimeMillis();
+        log.info("END userCheckOut - tổng thời gian: {} ms", timeEndCallApi - timeStartCallApi);
         return new OrderResponse.UserCheckOutResponse(licensePlate, finalFee, now);
     }
 

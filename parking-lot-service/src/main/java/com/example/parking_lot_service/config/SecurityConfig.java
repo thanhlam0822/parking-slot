@@ -25,7 +25,8 @@ public class SecurityConfig {
             "/parking-lot-graph/find-by-parking-lot-id/**",
             "/parking-slot/get-slot-by-status/**",
             "/parking-slot/get-all-slots/**",
-            "/ws-parking/**"
+            "/ws-parking/**",
+            "/static/**"
     };
 
     private final GatewayTrustFilter gatewayTrustFilter;

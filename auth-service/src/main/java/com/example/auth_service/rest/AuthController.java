@@ -1,5 +1,6 @@
 package com.example.auth_service.rest;
 
+import com.example.auth_service.dto.request.auth.LoginRequest;
 import com.example.auth_service.dto.request.auth.SaveAuthRequestDto;
 import com.example.auth_service.dto.response.ApiResponse;
 import com.example.auth_service.dto.response.auth.AuthDto;
@@ -38,8 +39,9 @@ public class AuthController {
         return ResponseEntity.ok(authService.findById(id));
     }
 
-    @GetMapping("/login")
-    public String login(@RequestParam String email, @RequestParam String password) {
-        return authService.login(email, password);
+    @PostMapping("/login")
+    public ResponseEntity<ApiResponse<String>> login(@RequestBody LoginRequest request) {
+        String token = authService.login(request.getEmail(), request.getPassword());
+        return ResponseEntity.ok(ApiResponse.ok("Login successful", token));
     }
 }

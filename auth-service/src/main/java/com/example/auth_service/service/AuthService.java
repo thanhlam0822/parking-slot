@@ -6,15 +6,16 @@ import com.example.auth_service.dto.request.auth.SaveAuthRequestDto;
 import com.example.auth_service.dto.response.auth.AuthDto;
 import com.example.auth_service.dto.response.auth.SaveAuthResponseDto;
 import com.example.auth_service.entity.AuthEntity;
+import com.example.auth_service.enums.ErrorCode;
 import com.example.auth_service.enums.Role;
+import com.example.auth_service.exception.AppException;
 import com.example.auth_service.repository.AuthRepository;
 import com.example.auth_service.utils.JwtUtil;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.authentication.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -68,14 +69,19 @@ public class AuthService {
     }
 
     public String login(String email, String password) {
-        var auth = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        email,
-                        password
-                )
-        );
-        var userDetails = (CustomUserDetails) auth.getPrincipal();
-        return jwtUtil.generateToken(userDetails);
+        try {
+            var auth = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(email, password)
+            );
+            var userDetails = (CustomUserDetails) auth.getPrincipal();
+            return jwtUtil.generateToken(userDetails);
+        } catch (BadCredentialsException ex) {
+            throw new AppException(ErrorCode.INVALID_CREDENTIALS);
+        } catch (DisabledException ex) {
+            throw new AppException(ErrorCode.ACCOUNT_DISABLED);
+        } catch (LockedException ex) {
+            throw new AppException(ErrorCode.ACCOUNT_LOCKED);
+        }
     }
 
     public List<AuthEntity> getByIdIn(List<Long> ids) {

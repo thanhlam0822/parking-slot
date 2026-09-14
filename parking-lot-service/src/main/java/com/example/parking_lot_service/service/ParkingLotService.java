@@ -281,6 +281,7 @@ public class ParkingLotService {
         return ApprovalParkingLotDetail
                 .builder()
                 .parkingLotId(parkingLotId)
+                .verificationId(parkingLotVerification.getId())
                 .ownerName(userInfo != null ? userInfo.getName() : "N/A")
                 .parkingLotName(parkingLot.getName())
                 .verifyStatus(parkingLotVerification.getStatus())
@@ -294,6 +295,7 @@ public class ParkingLotService {
                 .lat(parkingLot.getLatitude())
                 .lng(parkingLot.getLongitude())
                 .images(images)
+                .note(parkingLotVerification.getNote())
                 .build();
     }
 

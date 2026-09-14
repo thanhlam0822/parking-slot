@@ -1,6 +1,11 @@
 server:
   port: 8083
 
+app:
+  storage:
+    upload-dir: C:/app/parking-system/uploads
+    resource-path: /static/**
+
 spring:
   application:
     name: parking-lot-service

@@ -15,8 +15,10 @@ import java.util.List;
 @Builder
 public class ApprovalParkingLotDetail {
     private Long parkingLotId;
+    private Long verificationId;
     private String parkingLotName;
     private String ownerName;
+    private String note;
     private VerificationStatus verifyStatus;
     private ParkingLotStatus parkingLotStatus;
     private Integer capacity;

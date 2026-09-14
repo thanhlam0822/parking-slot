@@ -53,6 +53,8 @@ public class BookingService {
 
     @Transactional
     public String bookParkingLot(CreateBookingRequest request, Long userId) {
+        long startTime = System.currentTimeMillis();
+        log.info("START bookParkingLot - userId: {}, parkingLotId: {}", userId, request.getParkingLotId());
         LocalDateTime now = LocalDateTime.now();
         Long parkingLotId = request.getParkingLotId();
         ParkingLotEntity parkingLotEntity = parkingLotService.findById(parkingLotId);
@@ -107,7 +109,8 @@ public class BookingService {
 
         booking.setTxnRef(paymentRes.getTxnRef());
         bookingRepository.save(booking);
-
+        long endTime = System.currentTimeMillis();
+        log.info("END bookParkingLot - tổng thời gian: {} ms, txnRef: {}, url: {}", endTime - startTime, paymentRes.getTxnRef(), paymentRes.getUrl());
         return paymentRes.getUrl();
     }
 

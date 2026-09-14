@@ -1,16 +1,13 @@
 package com.example.auth_service.service;
 
-import com.example.auth_service.entity.AuthEntity;
-import com.example.auth_service.enums.Role;
-import com.example.auth_service.repository.AuthRepository;
 import com.example.auth_service.config.CustomUserDetails;
+import com.example.auth_service.entity.AuthEntity;
+import com.example.auth_service.repository.AuthRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -32,13 +29,5 @@ public class UserService implements UserDetailsService {
             throw new UsernameNotFoundException("User not found");
         }
         return CustomUserDetails.fromEntity(authEntity);
-    }
-
-    public void updateRoleOwner(Long userId) {
-        Optional<AuthEntity> authEntityOptional = authRepository.findById(userId);
-        if (authEntityOptional.isEmpty()) return;
-        AuthEntity authEntity = authEntityOptional.get();
-        authEntity.setRole(Role.OWNER);
-        authRepository.save(authEntity);
     }
 }

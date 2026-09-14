@@ -7,10 +7,12 @@ import com.example.parking_lot_service.entity.ParkingLotVerificationEntity;
 import com.example.parking_lot_service.enums.ParkingLotStatus;
 import com.example.parking_lot_service.enums.VerificationStatus;
 import com.example.parking_lot_service.repository.ParkingLotVerificationRepository;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.ws.rs.NotFoundException;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.context.annotation.Lazy;
-import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -21,18 +23,12 @@ import java.util.List;
 public class ParkingLotVerificationService {
     private static final String NOT_FOUND_VERIFICATION = "not found verification";
     private final ParkingLotVerificationRepository repository;
-    private final ParkingSlotService parkingSlotService;
     private final ParkingLotService parkingLotService;
-    private final KafkaTemplate<String, Object> kafkaTemplate;
 
     public ParkingLotVerificationService(@Lazy ParkingLotVerificationRepository repository,
-                                         @Lazy ParkingSlotService parkingSlotService,
-                                         @Lazy ParkingLotService parkingLotService,
-                                         @Lazy KafkaTemplate<String, Object> kafkaTemplate) {
+                                         @Lazy ParkingLotService parkingLotService) {
         this.repository = repository;
-        this.parkingSlotService = parkingSlotService;
         this.parkingLotService = parkingLotService;
-        this.kafkaTemplate = kafkaTemplate;
     }
 
     public void create(Long parkingLotId) {
@@ -43,32 +39,81 @@ public class ParkingLotVerificationService {
                 .build());
     }
 
-    //Update to Role OWNER for this
-    public void verifyParkingLot(VerifyParkingLotRequestDto requestDto, Long adminId) {
-        Long parkingLotId = requestDto.getParkingLotId();
-        Long verificationId = requestDto.getVerificationId();
-        ParkingLotEntity parkingLotEntity = parkingLotService.findById(parkingLotId);
-        if (parkingLotEntity == null) return;
-        kafkaTemplate.send("parking-lot.owner.updated", parkingLotEntity.getOwnerId());
-        parkingLotEntity.setStatus(ParkingLotStatus.ACTIVE);
-        parkingLotService.updateParkingLot(parkingLotEntity);
-        updateVerificationStatus(verificationId, VerificationStatus.APPROVED, requestDto.getNote(), adminId);
+    @Transactional
+    public void approve(VerifyParkingLotRequestDto request, Long adminId) {
+        ParkingLotEntity parkingLot = loadAndValidate(
+                request.getParkingLotId(), request.getVerificationId());
+
+        parkingLot.setStatus(ParkingLotStatus.ACTIVE);
+        parkingLotService.updateParkingLot(parkingLot);
+
+        updateVerificationStatus(
+                request.getVerificationId(),
+                VerificationStatus.APPROVED,
+                null,
+                adminId
+        );
     }
 
-    public void rejectParkingLot(Long verificationId, String note, Long adminId) {
-        updateVerificationStatus(verificationId, VerificationStatus.REJECTED, note, adminId);
+    @Transactional
+    public void reject(VerifyParkingLotRequestDto request, Long adminId) {
+        if(StringUtils.isEmpty(request.getNote())) {
+            throw new IllegalArgumentException("Lý do từ chối không được bỏ trống!");
+        }
+        ParkingLotEntity parkingLot = loadAndValidate(
+                request.getParkingLotId(), request.getVerificationId());
+
+        parkingLot.setStatus(ParkingLotStatus.INACTIVE);
+        parkingLotService.updateParkingLot(parkingLot);
+
+        updateVerificationStatus(
+                request.getVerificationId(),
+                VerificationStatus.REJECTED,
+                request.getNote(),
+                adminId
+        );
     }
 
-    public void updateVerificationStatus(Long verificationId,
-                                         VerificationStatus status,
-                                         String note,
-                                         Long adminId) {
-        ParkingLotVerificationEntity entity = findById(verificationId);
-        entity.setStatus(status);
-        entity.setVerifiedAt(new Date());
-        entity.setNote(note);
-        entity.setAdminId(adminId);
-        repository.save(entity);
+    private ParkingLotEntity loadAndValidate(Long parkingLotId, Long verificationId) {
+        ParkingLotEntity parkingLot = parkingLotService.findById(parkingLotId);
+        if (parkingLot == null) {
+            throw new EntityNotFoundException(
+                    "Không tìm thấy bãi đỗ với ID: " + parkingLotId);
+        }
+
+        if (parkingLot.getStatus() != ParkingLotStatus.PENDING_VERIFICATION) {
+            throw new IllegalStateException(
+                    "Bãi đỗ #" + parkingLotId + " đang ở trạng thái "
+                            + parkingLot.getStatus() + ", không thể duyệt");
+        }
+
+        ParkingLotVerificationEntity verification =
+                findById(verificationId);
+        if (verification == null) {
+            throw new EntityNotFoundException(
+                    "Không tìm thấy yêu cầu xác minh ID: " + verificationId);
+        }
+
+        if (verification.getStatus() != VerificationStatus.PENDING) {
+            throw new IllegalStateException(
+                    "Yêu cầu xác minh #" + verificationId + " đã được xử lý trước đó");
+        }
+
+        return parkingLot;
+    }
+
+    private void updateVerificationStatus(Long verificationId,
+                                          VerificationStatus status,
+                                          String note,
+                                          Long adminId) {
+        ParkingLotVerificationEntity verification =
+                findById(verificationId);
+
+        verification.setStatus(status);
+        verification.setNote(note);
+        verification.setAdminId(adminId);
+        verification.setVerifiedAt(new Date());
+        repository.save(verification);
     }
 
     public ParkingLotVerificationEntity findById(Long id) {

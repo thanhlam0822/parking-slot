@@ -1,16 +1,11 @@
 package com.example.vnpay_service.service;
 
 import com.example.vnpay_service.config.VnpayConfig;
-import com.example.vnpay_service.dto.request.CreateDepositDto;
 import com.example.vnpay_service.dto.request.CreatePaymentRequestDto;
 import com.example.vnpay_service.dto.request.PaymentSuccessEventDto;
-import com.example.vnpay_service.dto.response.BaseResponse;
 import com.example.vnpay_service.dto.response.CreatePaymentUrlResponseDto;
-import com.example.vnpay_service.entity.BookingPaymentTransactionEntity;
 import com.example.vnpay_service.entity.PaymentTransactionEntity;
 import com.example.vnpay_service.enums.PaymentStatus;
-import com.example.vnpay_service.enums.PaymentType;
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -137,6 +132,10 @@ public class VnpayService {
 
     @Transactional
     public Map<String, String> handleIpn(Map<String, String> params) {
+        long startTime = System.currentTimeMillis();
+        String txnRef = params.get("vnp_TxnRef");
+        log.info("START handleIpn - txnRef: {}", txnRef);
+
         try {
 
             String vnpSecureHash = params.get("vnp_SecureHash");
@@ -150,7 +149,6 @@ public class VnpayService {
                 return buildResponse("97", "Invalid Checksum");
             }
 
-            String txnRef = params.get("vnp_TxnRef");
             String vnpAmountStr = params.get("vnp_Amount");
             String responseCode = params.get("vnp_ResponseCode");
             String vnpPayDateStr = params.get("vnp_PayDate");
@@ -218,10 +216,14 @@ public class VnpayService {
                 log.info("Giao dịch IPN thất bại từ VNPay cho TxnRef: {}", txnRef);
             }
 
+            long endTime = System.currentTimeMillis();
+            log.info("END handleIpn - tổng thời gian: {} ms, txnRef: {}, status: SUCCESS", endTime - startTime, txnRef);
             return buildResponse("00", "Confirm Success");
 
         } catch (Exception e) {
             log.error("Lỗi Exception khi xử lý IPN VNPay", e);
+            long endTime = System.currentTimeMillis();
+            log.info("END handleIpn - total: {} ms, status: ERROR", endTime - startTime);
             return buildResponse("99", "Unknown error");
         }
     }
