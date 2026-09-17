@@ -30,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.function.Function;
@@ -48,6 +49,8 @@ public class ParkingLotService {
     private OrderService orderService;
     private FileStorageService fileStorageService;
     private ParkingLotImageService parkingLotImageService;
+    private ParkingLotRevenueService parkingLotRevenueService;
+
     @Autowired
     public ParkingLotService(@Lazy ParkingLotRepository repository,
                              @Lazy ParkingLotVerificationService parkingLotVerificationService,
@@ -56,7 +59,8 @@ public class ParkingLotService {
                              @Lazy BookingService bookingService,
                              @Lazy OrderService orderService,
                              @Lazy FileStorageService fileStorageService,
-                             @Lazy ParkingLotImageService parkingLotImageService) {
+                             @Lazy ParkingLotImageService parkingLotImageService,
+                             @Lazy ParkingLotRevenueService parkingLotRevenueService) {
         this.repository = repository;
         this.parkingLotVerificationService = parkingLotVerificationService;
         this.userClient = userClient;
@@ -65,6 +69,7 @@ public class ParkingLotService {
         this.orderService = orderService;
         this.fileStorageService = fileStorageService;
         this.parkingLotImageService = parkingLotImageService;
+        this.parkingLotRevenueService = parkingLotRevenueService;
     }
 
     @Transactional
@@ -337,5 +342,23 @@ public class ParkingLotService {
 
         repository.saveAll(parkingLots);
         log.info("[Release Slots] Hoàn tất quá trình cập nhật trạng thái và giải phóng slot.");
+    }
+
+    public ParkingLotDto.SystemAdminStat getSystemAdminStat() {
+        Long totalActiveParkingLot = repository.getTotalActiveParkingLot();
+        LocalDate today = LocalDate.now();
+        LocalDateTime startOfDay = today.atStartOfDay();
+        LocalDateTime endOfDay = today.plusDays(1).atStartOfDay();
+        BigDecimal totalRevenue = parkingLotRevenueService.getTotalRevenue(startOfDay, endOfDay);
+        Long totalTransaction = parkingLotRevenueService.getTotalTransaction(startOfDay, endOfDay);
+        return ParkingLotDto.SystemAdminStat.builder()
+                .totalActiveParkingLot(totalActiveParkingLot)
+                .totalRevenue(totalRevenue)
+                .totalTransaction(totalTransaction)
+                .build();
+    }
+
+    public List<ParkingLotEntity> getAllActiveParkingLots() {
+        return repository.getAllActiveParkingLots();
     }
 }

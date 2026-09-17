@@ -1,6 +1,7 @@
 package com.example.parking_lot_service.service;
 
 import com.example.parking_lot_service.dto.request.parking_lot_revenue.ParkingLotRevenueRequestDto;
+import com.example.parking_lot_service.dto.response.parking_lot.RevenueByMonthProjection;
 import com.example.parking_lot_service.dto.response.parking_lot_revenue.ParkingLotRevenueResponseDto;
 import com.example.parking_lot_service.entity.ParkingLotRevenueEntity;
 import com.example.parking_lot_service.repository.ParkingLotRevenueRepository;
@@ -59,5 +60,17 @@ public class ParkingLotRevenueService {
                 .createdAt(LocalDateTime.now())
                 .build();
         repository.save(revenueEntity);
+    }
+
+    public BigDecimal getTotalRevenue(LocalDateTime startOfDay, LocalDateTime endOfDay) {
+        return repository.getTotalRevenueBetween(startOfDay, endOfDay);
+    }
+
+    public Long getTotalTransaction(LocalDateTime startOfDay, LocalDateTime endOfDay) {
+        return repository.getTotalTransaction(startOfDay, endOfDay);
+    }
+
+    public List<RevenueByMonthProjection> getRevenueByMonth() {
+        return repository.getRevenueByMonth();
     }
 }

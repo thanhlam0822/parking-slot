@@ -2,6 +2,7 @@ package com.example.parking_lot_service.rest;
 
 import com.example.parking_lot_service.dto.request.parking_lot.CreateParkingLotRequestDto;
 import com.example.parking_lot_service.dto.request.parking_lot.GetParkingLotsRequestDto;
+import com.example.parking_lot_service.dto.response.ApiResponse;
 import com.example.parking_lot_service.dto.response.parking_lot.ApprovalParkingLotDetail;
 import com.example.parking_lot_service.dto.response.parking_lot.ParkingLotDetailDto;
 import com.example.parking_lot_service.dto.response.parking_lot.ParkingLotDto;
@@ -85,5 +86,18 @@ public class ParkingLotController {
                                                                          @RequestParam int size) {
         Page<ParkingLotEntity> result = parkingLotService.getMyActiveParkingLots(currentUser.getUserId(), page, size);
         return ResponseEntity.ok(result);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/system-admin-stat")
+    public ResponseEntity<ApiResponse<ParkingLotDto.SystemAdminStat>> getSystemAdminStat() {
+        ParkingLotDto.SystemAdminStat stats = parkingLotService.getSystemAdminStat();
+        return ResponseEntity.ok(ApiResponse.ok(stats));
+    }
+
+    @GetMapping("/get-all-active-parking-lots")
+    public ResponseEntity<ApiResponse<List<ParkingLotEntity>>> getAllActiveParkingLots() {
+        List<ParkingLotEntity> parkingLotEntities = parkingLotService.getAllActiveParkingLots();
+        return ResponseEntity.ok(ApiResponse.ok(parkingLotEntities));
     }
 }

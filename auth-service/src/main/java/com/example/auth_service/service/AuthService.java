@@ -20,6 +20,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -45,6 +47,7 @@ public class AuthService {
                 .email(requestDto.getEmail())
                 .password(passwordEncoder.encode(requestDto.getPassword()))
                 .role(requestDto.getRole())
+                .createdAt(LocalDateTime.now())
                 .build();
 
         AuthEntity saved = authRepository.save(authEntity);
@@ -107,5 +110,12 @@ public class AuthService {
         authEntity.setUserId(userId);
         authRepository.save(authEntity);
         log.info("Successfully linked userId: {} to authId: {}", userId, authId);
+    }
+
+    public Long getTotalOwnerRegister() {
+        LocalDate today = LocalDate.now();
+        LocalDateTime startOfDay = today.atStartOfDay();
+        LocalDateTime endOfDay = today.plusDays(1).atStartOfDay();
+        return authRepository.getTotalOwnerRegister(startOfDay, endOfDay);
     }
 }

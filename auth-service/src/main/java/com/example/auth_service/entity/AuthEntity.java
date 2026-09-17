@@ -7,6 +7,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Data
 @Table(name = "auth")
@@ -22,4 +24,5 @@ public class AuthEntity {
     @Enumerated(EnumType.STRING)
     private Role role;
     private Long userId;
+    private LocalDateTime createdAt;
 }

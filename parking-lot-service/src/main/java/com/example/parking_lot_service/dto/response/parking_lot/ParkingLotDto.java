@@ -11,4 +11,10 @@ public class ParkingLotDto {
                                  BigDecimal totalRevenue,
                                  Long totalTraffic) {
     }
+
+    @Builder
+    public record SystemAdminStat(Long totalActiveParkingLot,
+                                  BigDecimal totalRevenue,
+                                  Long totalTransaction) {
+    }
 }

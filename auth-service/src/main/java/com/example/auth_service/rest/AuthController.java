@@ -44,4 +44,10 @@ public class AuthController {
         String token = authService.login(request.getEmail(), request.getPassword());
         return ResponseEntity.ok(ApiResponse.ok("Login successful", token));
     }
+
+    @GetMapping("/get-total-owner-register")
+    public ResponseEntity<ApiResponse<Long>> getTotalOwnerRegister() {
+        Long total = authService.getTotalOwnerRegister();
+        return ResponseEntity.ok(ApiResponse.ok(total));
+    }
 }

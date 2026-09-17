@@ -32,12 +32,12 @@ public interface ParkingLotRepository extends JpaRepository<ParkingLotEntity, Lo
                                                  BigDecimal longitude);
 
     @Query("""
-        SELECT p FROM ParkingLotEntity p
-        JOIN ParkingLotVerificationEntity plv ON p.id = plv.parkingLotId
-        WHERE (:verifiedStatus IS NULL OR plv.status = :verifiedStatus)
-          AND (:keyword IS NULL OR TRIM(:keyword) = '' OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%')))
-          ORDER BY p.createdAt DESC
-        """)
+            SELECT p FROM ParkingLotEntity p
+            JOIN ParkingLotVerificationEntity plv ON p.id = plv.parkingLotId
+            WHERE (:verifiedStatus IS NULL OR plv.status = :verifiedStatus)
+              AND (:keyword IS NULL OR TRIM(:keyword) = '' OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%')))
+              ORDER BY p.createdAt DESC
+            """)
     Page<ParkingLotEntity> getParkingLotsByVerificationStatus(
             Pageable pageable,
             @Param("verifiedStatus") VerificationStatus verifiedStatus,
@@ -80,4 +80,15 @@ public interface ParkingLotRepository extends JpaRepository<ParkingLotEntity, Lo
     List<ParkingLotEntity> findAllByIdIn(List<Long> ids);
 
     Page<ParkingLotEntity> findByOwnerIdAndStatus(Long ownerId, ParkingLotStatus status, Pageable pageable);
+
+    @Query(value = "SELECT count(*) FROM parking_lot WHERE status = 'ACTIVE'", nativeQuery = true)
+    Long getTotalActiveParkingLot();
+
+    @Query(value = """
+            SELECT p.*
+            FROM parking_lot p
+            WHERE p.status = 'ACTIVE'
+            """,
+            nativeQuery = true)
+    List<ParkingLotEntity> getAllActiveParkingLots();
 }

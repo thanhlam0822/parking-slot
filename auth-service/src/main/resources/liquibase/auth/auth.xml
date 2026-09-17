@@ -29,4 +29,9 @@
             </column>
         </addColumn>
     </changeSet>
+    <changeSet id="add-created-date-to-auth-table" author="lamct">
+        <addColumn tableName="auth">
+            <column name="created_at" type="DATETIME"/>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>
