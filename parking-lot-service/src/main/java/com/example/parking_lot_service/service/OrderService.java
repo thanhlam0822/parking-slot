@@ -106,7 +106,7 @@ public class OrderService {
     @Transactional
     public OrderResponse.UserCheckOutResponse userCheckOut(String licensePlate, Long deviceIdIn, Long deviceIdOut) {
         long timeStartCallApi = System.currentTimeMillis();
-        log.info("START userCheckIn - licensePlate: {}", licensePlate);
+        log.info("START userCheckOut - licensePlate: {}", licensePlate);
 
 
         OrderEntity order = findOrderByLicensePlate(licensePlate);
@@ -120,17 +120,19 @@ public class OrderService {
         LocalDateTime startTime = booking.getTimeStartOrder();
 
         ParkingLotEntity parkingLot = parkingLotService.findById(order.getParkingLotId());
-
-        BigDecimal actualFee = priceBlockService.calculateSumParkingFee(
-                startTime,
-                now,
-                order.getParkingLotId(),
-                parkingLot.getPriceDefault()
-        );
-
+        BigDecimal actualFee;
+        if (now.isBefore(startTime.plusMinutes(booking.getDuration()))) {
+            actualFee = booking.getTotalPrice();
+        } else {
+            actualFee = priceBlockService.calculateSumParkingFee(
+                    startTime,
+                    now,
+                    order.getParkingLotId(),
+                    parkingLot.getPriceDefault()
+            );
+        }
         BigDecimal paidAmount = booking.getPrice();
         BigDecimal difference = actualFee.subtract(paidAmount);
-
         BigDecimal finalFee = difference.max(BigDecimal.ZERO);
 
         updateOrderAfterCheckout(order, now, finalFee);
@@ -148,8 +150,6 @@ public class OrderService {
                 .occurredAt(LocalDateTime.now())
                 .build();
         parkingLotRevenueService.saveRevenue(saveRevenueRequestDto);
-
-
         kafkaTemplate.send("checkout-succeeded-topic", new CheckoutSuccessDto(licensePlate, finalFee, now, booking.getUserId()));
         long timeEndCallApi = System.currentTimeMillis();
         log.info("END userCheckOut - tổng thời gian: {} ms", timeEndCallApi - timeStartCallApi);
